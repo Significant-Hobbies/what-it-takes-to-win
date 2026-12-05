@@ -119,12 +119,14 @@ test("a trusted first navigation waits for its named event without counting pass
   const scripts = [];
   const actions = [];
   const navigations = [];
+  const signals = [];
+  const backups = [];
   const location = new URL("https://paths.example/");
   location.assign = (url) => navigations.push(url);
   const window = {
     addEventListener: (type, callback) => windowListeners.set(type, callback),
     removeEventListener: (type) => windowListeners.delete(type),
-    dispatchEvent() {},
+    dispatchEvent: (event) => signals.push(event.type),
   };
   const document = {
     currentScript: { dataset: { project: "paths" } },
@@ -133,7 +135,7 @@ test("a trusted first navigation waits for its named event without counting pass
     addEventListener: (type, callback) => documentListeners.set(type, callback),
   };
   const source = readFileSync(new URL("../public/app-health-log.js", import.meta.url), "utf8");
-  runInNewContext(source, { document, window, URL, location, Event, setTimeout() {} });
+  runInNewContext(source, { document, window, URL, location, Event, setTimeout: (callback) => backups.push(callback) });
   windowListeners.get("pointerdown")({ isTrusted: false });
   assert.equal(scripts.length, 0);
   windowListeners.get("pointerdown")({ isTrusted: true });
@@ -147,9 +149,12 @@ test("a trusted first navigation waits for its named event without counting pass
   let prevented = false;
   documentListeners.get("click")({ target: link, button: 0, preventDefault() { prevented = true; } });
   assert.equal(prevented, true);
-  window.appHealth = { track: (name) => actions.push(name), flush: async () => {} };
+  window.appHealth = { track: (name) => actions.push(name), flush: async () => signals.push("flushed") };
   scripts[0].onload();
   await new Promise((resolve) => setImmediate(resolve));
   assert.deepEqual(actions, ["archive_opened"]);
+  assert.deepEqual(signals, ["paths-tracker-ready", "flushed"]);
+  assert.equal(backups.length, 1);
+  backups[0]();
   assert.deepEqual(navigations, [link.href]);
 });
