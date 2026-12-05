@@ -91,10 +91,6 @@ App Health browser log script, the IndexNow ownership key, the published agent
 skill under `.well-known/`, and the dataset downloads under `data/` that the
 build writes.
 
-## `functions/`
-
-The single Cloudflare Pages Function for content negotiation and agent 404s.
-
 ## Generated and ignored
 
 `dist/`, `node_modules/`, `.astro/`, `.wrangler/`, and log output are ignored.

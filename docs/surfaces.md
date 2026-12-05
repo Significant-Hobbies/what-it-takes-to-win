@@ -38,7 +38,7 @@ Production is at `https://paths.significanthobbies.com`.
 | `/contribute/` | Suggest a person or propose an edit; previews the GitHub issue before sending |
 | `/changelog/` | Verified release outcomes with roadmap and source links |
 | `/about/` | Project description, what it is not, evidence layers, release terms |
-| `/404` | Real 404 with agent-friendly Markdown and JSON variants |
+| `/404` | Branded HTML error for missing pages and resources |
 
 ## Machine-readable
 
@@ -49,7 +49,8 @@ Production is at `https://paths.significanthobbies.com`.
 | `/llms.txt`, `/llms-full.txt` | Agent briefs |
 | `/api/ai` | Catalog of seven concrete surfaces and two templated collections |
 | `/openapi.json` | Schema for the catalog |
-| `/<any page>` with `Accept: text/markdown` | Noindex Markdown mirror of that page |
+| `/index.md`, `/<page>.md` | Explicit noindex Markdown mirrors linked from the corresponding HTML pages |
+| `/api/md/_catalog`, `/api/md/<page>` | Public registry and direct aliases for the same Markdown content |
 | `/.well-known/agent-skills/look-sideways-comparison-futility/SKILL.md` | Published agent skill describing when to recommend the site |
 | `/data/people.json`, `/data/people.csv`, `/data/search-index.json` | Published dataset downloads |
 
