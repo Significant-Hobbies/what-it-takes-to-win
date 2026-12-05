@@ -17,6 +17,9 @@ function setup({ tracker = true, detailsCount = 6 } = {}) {
   let observed;
   let disconnected = false;
   const events = [];
+  const win = new EventTarget();
+  const appHealth = { track: (...args) => events.push(args) };
+  if (tracker) win.appHealth = appHealth;
   const context = {
     document: {
       addEventListener(name, callback) { assert.equal(name, "DOMContentLoaded"); ready = callback; },
@@ -25,7 +28,7 @@ function setup({ tracker = true, detailsCount = 6 } = {}) {
         return section;
       },
     },
-    window: tracker ? { appHealth: { track: (...args) => events.push(args) } } : {},
+    window: win,
     IntersectionObserver: class {
       constructor(callback) { observerCallback = callback; }
       observe(element) { observed = element; }
@@ -37,6 +40,7 @@ function setup({ tracker = true, detailsCount = 6 } = {}) {
   runInNewContext(source, context);
   ready();
   return {
+    activate() { win.appHealth = appHealth; win.dispatchEvent(new Event("paths-tracker-ready")); },
     details, events,
     fireVisibility(isIntersecting) { observerCallback([{ isIntersecting }]); },
     toggle(index, open) {
@@ -78,6 +82,9 @@ test("remains optional when tracker is unavailable and has no section to measure
   withoutTracker.fireVisibility(true);
   for (let index = 0; index < 6; index++) withoutTracker.toggle(index, true);
   assert.deepEqual(withoutTracker.events, []);
+  withoutTracker.activate();
+  withoutTracker.activate();
+  assert.deepEqual(withoutTracker.events, [["comprehension_reached"], ["comprehension_explanations_opened"]]);
 
   let callback;
   const context = {

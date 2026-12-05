@@ -4,6 +4,24 @@
 // available for custom events. Source: app-health/examples/dropin-log-client.
 (function () {
   var KEY = "ahk_pub_5bf5a9051a94105f660b28ef1e15c01915f3798773baf090b2ff4cb81625bc76", ENV = "production", URL = "https://ingest.sassmaker.com/v1/logs";
+  var bootstrap = document.currentScript;
+  var trackerReady;
+  function startTracker(event) {
+    if (!event.isTrusted || trackerReady) return;
+    var script = document.createElement("script");
+    script.src = "https://ingest.sassmaker.com/tracker.js";
+    Object.assign(script.dataset, bootstrap.dataset);
+    trackerReady = new Promise(function (resolve) {
+      script.onload = function () {
+        resolve();
+        if (window.appHealth) window.dispatchEvent(new Event("paths-tracker-ready"));
+      };
+      script.onerror = function () { resolve(); };
+    });
+    document.head.appendChild(script);
+    for (var type of ["pointerdown", "keydown", "click"]) window.removeEventListener(type, startTracker, true);
+  }
+  for (var type of ["pointerdown", "keydown", "click"]) window.addEventListener(type, startTracker, true);
   function id() { return crypto.randomUUID(); }
   function send(event, o) {
     o = o || {};
@@ -22,7 +40,7 @@
   document.addEventListener("click", function (e) {
     var eventTarget = e.target && e.target.closest ? e.target.closest("[data-health-event]") : null;
     var eventName = eventTarget && eventTarget.getAttribute("data-health-event");
-    if (eventName && /^[a-z][a-z0-9_.:-]{0,63}$/.test(eventName) && window.appHealth && typeof window.appHealth.track === "function") {
+    if (eventName && /^[a-z][a-z0-9_.:-]{0,63}$/.test(eventName) && (window.appHealth || trackerReady)) {
       var link = eventTarget.closest("a[href]");
       var destination = link && new URL(link.href, location.href);
       var sameTabNavigation = link && destination.origin === location.origin &&
@@ -30,7 +48,11 @@
         !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey &&
         link.target !== "_blank" && !link.hasAttribute("download");
       if (sameTabNavigation) e.preventDefault();
-      window.appHealth.track(eventName);
+      var delivery = Promise.resolve(trackerReady).then(function () {
+        if (!window.appHealth) return;
+        window.appHealth.track(eventName);
+        if (sameTabNavigation && window.appHealth.flush) return window.appHealth.flush();
+      }).catch(function () {});
       if (sameTabNavigation) {
         var navigated = false;
         var navigate = function () {
@@ -39,8 +61,7 @@
           location.assign(link.href);
         };
         setTimeout(navigate, 4500);
-        try { Promise.resolve(window.appHealth.flush && window.appHealth.flush()).catch(function () {}).finally(navigate); }
-        catch (_) { navigate(); }
+        delivery.then(navigate);
       }
     }
     var t = e.target && e.target.closest ? e.target.closest("[data-log]") : null;

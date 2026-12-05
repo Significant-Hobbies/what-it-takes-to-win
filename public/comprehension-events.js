@@ -8,6 +8,10 @@
     var track = function (name) {
       if (window.appHealth && typeof window.appHealth.track === "function") {
         window.appHealth.track(name);
+      } else {
+        window.addEventListener("paths-tracker-ready", function () {
+          window.appHealth.track(name);
+        }, { once: true });
       }
     };
 
