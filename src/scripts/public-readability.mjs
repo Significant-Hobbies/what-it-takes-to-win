@@ -55,9 +55,21 @@ export async function generatePublicReadability(options) {
       if (routes.length % 500 === 0) console.log(`Public Markdown: ${routes.length}/${paths.length}`);
     }
   } finally { await renderer.close(); }
-  const manifest = createAgentSurfaceManifest({ ...identity, notes: [indexGuide], pages: {} });
+  const manifest = createAgentSurfaceManifest({ ...identity, negotiation: false, notes: [indexGuide], pages: {} });
   await emit('/api/md/_catalog', JSON.stringify(routes));
-  await emit('/api/md/_identity', JSON.stringify({ ...identity, notes: [indexGuide] }));
+  // Keep historical direct Markdown URLs usable without duplicating thousands of assets.
+  // Derive only registered collection prefixes; research, auth and data have no aliases.
+  const directAliases = new Map();
+  for (const route of routes) {
+    const parts = route.path.split('/').filter(Boolean);
+    const collection = parts.length > 1 ? parts.slice(0, -1).join('/') : null;
+    const alias = collection ? `/api/md/${collection}/:slug` : ('/api/md' + route.path).replace(/\/$/, '');
+    const target = collection ? `/${collection}/:slug.md` : new URL(route.md).pathname;
+    directAliases.set(alias, target);
+  }
+  await emit('/_redirects', [...directAliases].sort(([a], [b]) => Number(a.includes(':slug')) - Number(b.includes(':slug'))).flatMap(([alias, target]) => [
+    `${alias} ${target} 200`, `${alias}/ ${target} 200`,
+  ]).join('\n') + '\n');
   await emit('/llms.txt', buildMarkdownIndex(manifest, routes));
   await emit('/llms-full.txt', fullGuide + '\n\n' + await buildFullMarkdown(manifest, routes, (path) => pages[path], { maxChars: 500000 - fullGuide.length - 2 }));
   await emit('/ai.txt', buildAiTxt(manifest, routes));
