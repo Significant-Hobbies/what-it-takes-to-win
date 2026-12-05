@@ -533,7 +533,7 @@ const catalog = {
   openapi: absolute("/openapi.json"),
   markdown: {
     suffix: ".md",
-    negotiation: true,
+    negotiation: false,
     home: absolute("/index.md"),
   },
   surfaces: coreSurfaces.map((surface) => ({
@@ -573,7 +573,7 @@ await emit("api/ai", `${JSON.stringify(catalog, null, 2)}\n`);
 
 // The OpenAPI document is emitted as a static file so `pnpm run audit:discovery`
 // can verify every surface the catalog advertises. Cloudflare Pages serves it
-// directly; the Pages Function deliberately does not carry a second copy.
+// directly.
 const openapi = {
   openapi: "3.1.0",
   info: {
@@ -776,6 +776,11 @@ await emit(
     "/api/ai",
     "  Content-Type: application/json; charset=utf-8",
     "  X-Robots-Tag: noindex",
+    "  Access-Control-Allow-Origin: *",
+    "/api/md/_catalog",
+    "  Content-Type: application/json; charset=utf-8",
+    "  X-Robots-Tag: noindex",
+    "  Access-Control-Allow-Origin: *",
     "/openapi.json",
     "  Content-Type: application/json; charset=utf-8",
     "  X-Robots-Tag: noindex",
@@ -790,20 +795,8 @@ await emit(
     "/sitemap.xml",
     "  Content-Type: application/xml; charset=utf-8",
     "/*.md",
-    "  Content-Type: text/markdown; charset=utf-8",
-    "  X-Robots-Tag: noindex",
-    "/person/*.md",
-    "  Content-Type: text/markdown; charset=utf-8",
-    "  X-Robots-Tag: noindex",
-    "/am-i-the-next/*.md",
-    "  Content-Type: text/markdown; charset=utf-8",
-    "  X-Robots-Tag: noindex",
-    "/essays/*.md",
-    "  Content-Type: text/markdown; charset=utf-8",
-    "  X-Robots-Tag: noindex",
-    "/luck/*.md",
-    "  Content-Type: text/markdown; charset=utf-8",
-    "  X-Robots-Tag: noindex",
+    "  X-Robots-Tag: noindex, follow",
+    "  Access-Control-Allow-Origin: *",
     "/first-proof/research/*",
     "  X-Robots-Tag: noindex",
     "",

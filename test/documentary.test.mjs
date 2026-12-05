@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { runInNewContext } from "node:vm";
 import { chapters, featuredPaths, worldEvents } from "../src/data/documentary.mjs";
 import { luckCases } from "../src/data/luck-cases.mjs";
 
@@ -109,4 +110,51 @@ test("primary public navigation emits only named App Health CTA events", () => {
   assert.match(logger, /window\.appHealth\.track\(eventName\)/);
   assert.match(logger, /\[data-health-event\]/);
   assert.doesNotMatch(logger, /eventTarget\.textContent|eventTarget\.href/);
+});
+
+
+test("a trusted first navigation waits for its named event without counting passive loads", async () => {
+  const windowListeners = new Map();
+  const documentListeners = new Map();
+  const scripts = [];
+  const actions = [];
+  const navigations = [];
+  const signals = [];
+  const backups = [];
+  const location = new URL("https://paths.example/");
+  location.assign = (url) => navigations.push(url);
+  const window = {
+    addEventListener: (type, callback) => windowListeners.set(type, callback),
+    removeEventListener: (type) => windowListeners.delete(type),
+    dispatchEvent: (event) => signals.push(event.type),
+  };
+  const document = {
+    currentScript: { dataset: { project: "paths" } },
+    createElement: () => ({ dataset: {} }),
+    head: { appendChild: (script) => scripts.push(script) },
+    addEventListener: (type, callback) => documentListeners.set(type, callback),
+  };
+  const source = readFileSync(new URL("../public/app-health-log.js", import.meta.url), "utf8");
+  runInNewContext(source, { document, window, URL, location, Event, setTimeout: (callback) => backups.push(callback) });
+  windowListeners.get("pointerdown")({ isTrusted: false });
+  assert.equal(scripts.length, 0);
+  windowListeners.get("pointerdown")({ isTrusted: true });
+  assert.equal(scripts.length, 1);
+  const link = {
+    href: "https://paths.example/explore/",
+    getAttribute: () => "archive_opened",
+    hasAttribute: () => false,
+    closest: (selector) => selector === "[data-log]" ? null : link,
+  };
+  let prevented = false;
+  documentListeners.get("click")({ target: link, button: 0, preventDefault() { prevented = true; } });
+  assert.equal(prevented, true);
+  window.appHealth = { track: (name) => actions.push(name), flush: async () => signals.push("flushed") };
+  scripts[0].onload();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(actions, ["archive_opened"]);
+  assert.deepEqual(signals, ["paths-tracker-ready", "flushed"]);
+  assert.equal(backups.length, 1);
+  backups[0]();
+  assert.deepEqual(navigations, [link.href]);
 });

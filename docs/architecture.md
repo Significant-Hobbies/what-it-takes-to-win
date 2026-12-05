@@ -10,7 +10,7 @@ Pages. There is no database, no user account, and no server-side rendering.
 |---|---|---|
 | Framework | Astro 7 | Static output, Markdown pages, zero client JS by default |
 | Charts | ECharts 6 | Split by visualization family, loaded when charts approach the viewport |
-| Hosting | Cloudflare Pages, project `success-by-26` | Static files plus one Pages Function for content negotiation |
+| Hosting | Cloudflare Pages, project `success-by-26` | Prebuilt HTML, Markdown, data and discovery files |
 | Language | TypeScript for model code, JavaScript for build scripts, Python for research tooling | Model code is tested; research scripts are batch tools |
 | Lint | Ultracite on Biome 2 | The Fleet lint contract, run through `pnpm run lint` |
 | Tests | Node's built-in test runner | No framework dependency for four pure-model test files |
@@ -86,10 +86,10 @@ viewport.
 - `/api/ai`, a catalog of seven concrete surfaces and two templated collections
 - `/openapi.json` describing the catalog
 
-`functions/_middleware.ts` is the single Pages Function. It serves the Markdown
-mirror when a request prefers `text/markdown`, sets `Vary: Accept`, and returns
-JSON or Markdown 404s to agents. It must not shadow the static files above,
-because `audit_discovery.mjs` verifies them from `dist/`.
+Pages serves the generated files directly. Canonical page URLs serve HTML.
+Their alternate links point to Markdown mirrors, and static rewrites serve the
+same Markdown at existing `/api/md/…` URLs. Missing resources use the site's
+HTML 404.
 
 ## Analytics boundary
 

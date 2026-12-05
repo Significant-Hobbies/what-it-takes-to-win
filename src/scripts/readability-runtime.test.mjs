@@ -3,7 +3,7 @@ import { firstProofRecords } from '../data/first-proof.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { spawn, execFileSync } from 'node:child_process';
-import { mkdtemp, symlink, readFile } from 'node:fs/promises';
+import { mkdtemp, access, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { createServer } from 'node:net';
@@ -17,7 +17,7 @@ async function freePort() {
 }
 
 for (const product of ['paths']) {
-  test(`${product}: actual Pages assets and middleware honor public Markdown contract`, {
+  test(`${product}: static Pages publish human and machine-readable content without Functions`, {
     timeout: 60000,
   }, async () => {
     const port = await freePort();
@@ -26,8 +26,9 @@ for (const product of ['paths']) {
     // Use the built Pages assets without loading production D1/provider configuration.
     // Isolate config discovery without copying source, assets or dependencies.
     const harness = await mkdtemp(join(tmpdir(), 'paths-readability-'));
-    for (const folder of ['functions', 'src'])
-      await symlink(resolve(folder), join(harness, folder), 'dir');
+    for (const entry of ['functions', 'dist/_worker.js']) {
+      await assert.rejects(access(resolve(entry)), {code: 'ENOENT'});
+    }
     const server = spawn(
       process.execPath,
       [
@@ -73,7 +74,11 @@ for (const product of ['paths']) {
       assert.ok(ready, logs);
       const catalogResponse = await fetch(`${origin}/api/md/_catalog`);
       assert.equal(catalogResponse.status, 200);
+      assert.match(catalogResponse.headers.get('content-type'), /application\/json/);
       const catalog = await catalogResponse.json();
+      const discovery = await (await fetch(origin + '/api/ai')).json();
+      assert.equal(discovery.markdown.negotiation, false);
+      assert.equal((await fetch(origin + '/api/md/_identity')).status, 404);
       const prefixes = ['/', '/about/', '/methodology/', '/changelog/', '/explore/', '/roi/', '/essays/', '/essays/a-three-source-framework-for-explaining-advantage/', '/luck/', '/luck/shenzhen-special-zone/', '/turning-points/', '/person/bill-gates/', '/person/h%C3%A9ctor-lombard/', '/am-i-the-next/bill-gates/', '/first-proof/'];
       const samples = prefixes.map(
         (prefix) =>
@@ -95,36 +100,25 @@ for (const product of ['paths']) {
         const text = await suffix.text();
         assert.equal(suffix.status, 200);
         assert.match(suffix.headers.get('content-type'), /^text\/markdown/);
-        assert.ok(
-          [route.url, origin + new URL(route.url).pathname].includes(
-            suffix.headers.get('content-location')
-          )
-        );
         assert.ok(text.includes('Canonical: ' + route.url));
         assert.equal(suffix.headers.get('x-robots-tag'), 'noindex, follow');
         assert.equal(suffix.headers.get('access-control-allow-origin'), '*');
-        assert.ok(Number(suffix.headers.get('x-markdown-tokens')) > 0);
         assert.match(text, /^(# |---)/);
-        for (const [path, accept] of [
-          [directPath, undefined],
-          [route.path, 'text/markdown'],
-        ]) {
-          const response = await fetch(origin + path, { headers: accept ? { accept } : {} });
-          assert.equal(response.status, 200);
-          assert.equal(await response.text(), text);
+        for (const alias of new Set([directPath, directPath.replace(/\/$/, '')])) {
+          const response = await fetch(origin + alias);
+          assert.equal(response.status, 200, alias);
+          assert.equal(response.redirected, false, alias);
+          assert.match(response.headers.get('content-type'), /text\/markdown/);
+          assert.equal(await response.text(), text, alias);
         }
-        const head = await fetch(origin + mdPath, { method: 'HEAD' });
+        const html = await fetch(origin + route.path, {headers: {Accept: 'text/markdown'}});
+        assert.match(html.headers.get('content-type'), /text\/html/);
+        assert.equal(await html.text(), htmlBody);
+        const head = await fetch(origin + mdPath, {method: 'HEAD'});
         assert.equal(await head.text(), '');
-        for (const name of [
-          'content-type',
-          'content-location',
-          'x-markdown-tokens',
-          'x-robots-tag',
-        ])
+        for (const name of ['content-type', 'x-robots-tag', 'access-control-allow-origin']) {
           assert.equal(head.headers.get(name), suffix.headers.get(name));
-        const preflight = await fetch(origin + directPath, { method: 'OPTIONS' });
-        assert.equal(preflight.status, 204);
-        assert.match(preflight.headers.get('access-control-allow-methods'), /GET, HEAD, OPTIONS/);
+        }
       }
       for (const accept of [
         '*/*',
@@ -134,7 +128,7 @@ for (const product of ['paths']) {
       ]) {
         const html = await fetch(origin + '/', { headers: { accept } });
         assert.match(html.headers.get('content-type'), /text\/html/);
-        assert.match(html.headers.get('link'), /llms-full.txt/);
+        assert.match(await html.text(), /type="text\/markdown"/);
       }
       for (const path of [
         '/missing.md',
@@ -146,12 +140,15 @@ for (const product of ['paths']) {
         '/api/md/admin',
         '/api/md/dashboard',
         '/api/md/missing',
+        '/api/md//unregistered.example/path',
         '/api/md/first-proof/research/private',
         '/first-proof/research/private.md',
       ]) {
         const missing = await fetch(origin + path);
-        assert.equal(missing.status, 404);
-        assert.match(missing.headers.get('content-type'), /text\/markdown/);
+        assert.equal(missing.status, 404, path);
+        assert.equal(new URL(missing.url).origin, origin);
+        assert.match(missing.headers.get('content-type'), /text\/html/);
+        assert.match(await missing.text(), /That path does not exist/);
       }
       for (const path of ['/assets/story/README.md', '/fonts/fleet-footer-precise-v1/README.md', '/.well-known/agent-skills/look-sideways-comparison-futility/SKILL.md']) {
         const original = await fetch(origin + path);
@@ -188,7 +185,9 @@ for (const product of ['paths']) {
         if (server.exitCode !== null) resolve();
         else server.once('exit', resolve);
       });
-      execFileSync('/usr/bin/trash', [harness]);
+      // The isolated directory was created by this test. Linux CI has no macOS Trash tool.
+      if (process.platform === 'darwin') execFileSync('/usr/bin/trash', [harness]);
+      else await rm(harness, {recursive: true});
     }
   });
 }

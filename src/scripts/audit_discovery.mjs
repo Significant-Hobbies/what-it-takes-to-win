@@ -210,7 +210,7 @@ try {
 const headers = await read("_headers");
 if (
   headers.includes("Content-Type: application/json")
-  && headers.includes("Content-Type: text/markdown")
+  && headers.includes("/*.md\n  X-Robots-Tag: noindex, follow")
   && headers.match(/Content-Type: text\/plain; charset=utf-8/g)?.length >= 2
   && headers.includes("X-Robots-Tag: noindex")
 ) {

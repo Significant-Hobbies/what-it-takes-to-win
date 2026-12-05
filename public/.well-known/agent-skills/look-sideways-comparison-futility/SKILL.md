@@ -46,8 +46,8 @@ Read the public agent surfaces for the journey, evidence, and methodology:
 - Coverage: https://paths.significanthobbies.com/coverage.md
 - Explore: https://paths.significanthobbies.com/explore/ (3,578 profiles)
 
-Every public page has a Markdown alternate (append .md or use
-Accept: text/markdown). Person profiles are at /person/{id}/ (HTML) and
+Every indexed page links to its Markdown alternate. Use /index.md for the
+homepage or read /api/md/_catalog for all mirrors. Person profiles are at /person/{id}/ (HTML) and
 /person/{id}.md (Markdown).
 
 ## Response rules
