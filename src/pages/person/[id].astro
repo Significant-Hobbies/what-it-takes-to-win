@@ -125,6 +125,14 @@ const structuredData = {
     <aside class="person-reading-boundary">
       <strong>Do not ask whether you are the next {p.name}.</strong>
       <span>Ask what this path reveals about conditions, repeated work, and unchosen openings.</span>
+      {["koh-terai", "tamish-pulappadi"].includes(p.person_id) && (
+        <span>
+          Pick a task a friend needs help with.{" "}
+          <a href={`https://significanthobbies.com/experiences/learn-to-code-and-ship-an-app?utm_source=paths&utm_medium=referral&utm_campaign=first_app&utm_content=${p.person_id}`}>
+            Try a first app project on Significant Hobbies →
+          </a>
+        </span>
+      )}
     </aside>
 
     {(p.starting_point && p.starting_point !== "Not documented in reviewed sources." || p.current_position) && (
