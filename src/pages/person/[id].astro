@@ -55,6 +55,30 @@ const related = people
   .slice(0, 6);
 
 const personUrl = `https://paths.significanthobbies.com/person/${encodeURIComponent(p.person_id)}/`;
+const answer = new Map([
+  ["john-higgins", {
+    title: "John Higgins of SNL and Please Don’t Destroy — Paths",
+    question: "Who is Steve Higgins’s son John?",
+    text: "John Higgins is the son of Saturday Night Live producer Steve Higgins. He joined SNL as a writer in 2021 with his comedy trio, Please Don’t Destroy.",
+    sources: [{ label: "The trio’s Vanity Fair interview", href: "https://www.vanityfair.com/hollywood/2023/09/snls-please-dont-destroy-tour" }],
+    next: "ben-marshall",
+    link: "Meet his Please Don’t Destroy co-writer Ben Marshall",
+  }],
+  ["sarah-sjostrom", {
+    title: "Sarah Sjöström’s birthplace and early swimming career — Paths",
+    question: "Where was Sarah Sjöström born?",
+    text: "Sarah Sjöström was born in Rönninge, in Sweden’s Salem municipality, on 17 August 1993. At 14 she won European gold in the 100 m butterfly.",
+    sources: [
+      { label: "Swedish Olympic Committee", href: "https://sok.se/idrottare/idrottare/s/sarah-sjostrom.html" },
+      { label: "World Aquatics results", href: "https://www.worldaquatics.com/athletes/1000553/ws/medals" },
+      { label: "Salem municipality (PDF)", href: "https://salem.se/download/18.1d24c383194d852189956f/1738837688150/bilaga-8.-pm-geoteknik-240202-u.pdf#page=34" },
+    ],
+    next: "katie-ledecky",
+    link: "Compare Katie Ledecky’s start in freestyle",
+  }],
+]).get(p.person_id);
+const title = answer?.title ?? `${p.name} — Look Sideways`;
+const description = answer?.text ?? p.milestone_by_age_26;
 const structuredData = {
   "@context": "https://schema.org",
   "@graph": [
@@ -62,8 +86,8 @@ const structuredData = {
       "@type": "WebPage",
       "@id": `${personUrl}#webpage`,
       url: personUrl,
-      name: `${p.name} — Look Sideways`,
-      description: p.milestone_by_age_26,
+      name: title,
+      description,
       mainEntity: { "@id": `${personUrl}#person` },
       isPartOf: { "@id": "https://paths.significanthobbies.com/#website" },
     },
@@ -71,7 +95,7 @@ const structuredData = {
       "@type": "Person",
       "@id": `${personUrl}#person`,
       name: p.name,
-      description: `${p.name}'s documented early path: ${p.milestone_by_age_26}`,
+      description: answer?.text ?? `${p.name}'s documented early path: ${p.milestone_by_age_26}`,
       url: personUrl,
       sameAs: p.source_urls,
     },
@@ -80,8 +104,8 @@ const structuredData = {
 ---
 
 <Base
-  title={`${p.name} — Look Sideways`}
-  description={p.milestone_by_age_26}
+  title={title}
+  description={description}
   structuredData={structuredData}
   mainClass={featured ? "documentary-main" : "person-main"}
 >
@@ -111,11 +135,19 @@ const structuredData = {
       </div>
 
       <div class="milestone-box">
-        <div class="label">Selected age-relative milestone · age {p.age_at_milestone}</div>
-        <div class="text">{p.milestone_by_age_26}</div>
+        <div class="label">{answer?.question ?? `Selected age-relative milestone · age ${p.age_at_milestone}`}</div>
+        <div class="text">{description}</div>
+        {answer && <p class="person-contribution-link">
+          {answer.sources.map(({ label, href }, index) => (
+            <>{index > 0 && " · "}<a href={href}>{label}</a></>
+          ))}
+        </p>}
       </div>
 
-      <p class="summary">{p.early_history_summary}</p>
+      <p class="summary">
+        {p.early_history_summary}
+        {answer && <><br /><a href={`/person/${answer.next}/`}>{answer.link} →</a></>}
+      </p>
       <p class="person-contribution-link">
         <a href={`/contribute/?task=edit&person=${encodeURIComponent(p.name)}&profile=${encodeURIComponent(personUrl)}`}>
           Spot something wrong? Propose an edit →
