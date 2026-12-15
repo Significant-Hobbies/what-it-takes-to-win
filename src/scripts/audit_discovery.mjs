@@ -249,6 +249,27 @@ if (
   failures.push("person-page JSON-LD is incomplete");
 }
 
+for (const [id, subject, fact, source, next] of [
+  ["john-higgins", "Please Don’t Destroy", "producer Steve Higgins", "www.vanityfair.com", "ben-marshall"],
+  ["sarah-sjostrom", "birthplace", "Rönninge", "sok.se", "katie-ledecky"],
+]) {
+  const html = await read(`person/${id}/index.html`);
+  const heading = html.match(/<title>([^<]+)<\/title>/)?.[1];
+  const description = html.match(/<meta name="description" content="([^"]+)"/)?.[1];
+  const header = html.match(/<header class="person-profile-header"[^>]*>(.*?)<\/header>/s)?.[1];
+  if (
+    heading?.includes(subject)
+    && description?.includes(fact)
+    && header?.includes(description)
+    && header.includes(`href="https://${source}/`)
+    && header.includes(`href="/person/${next}/"`)
+  ) {
+    passes.push(`Sourced answer and related path for ${id}`);
+  } else {
+    failures.push(`Missing profile answer, source or next path for ${id}`);
+  }
+}
+
 const strongComparison = indexableComparisons[0];
 const weakComparison = people.find((person) => !comparisonIsIndexable(person));
 if (strongComparison) {
