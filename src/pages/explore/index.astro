@@ -101,6 +101,8 @@ const categories = [...new Set(people.map((p) => p.category).filter(Boolean))].s
   </aside>
 
   <script>
+    import { nameRank, searchKey } from "../../lib/explore-search.mjs";
+
     type Person = {
       age_at_milestone?: number;
       category?: string;
@@ -115,7 +117,8 @@ const categories = [...new Set(people.map((p) => p.category).filter(Boolean))].s
       success_tier?: number;
     };
 
-    let people: Person[] | null = null;
+    type Entry = Person & { nameKey: string; searchText: string };
+    let people: Entry[] | null = null;
     let visibleCount = 48;
     const results = document.getElementById("results") as HTMLElement;
     const countEl = document.getElementById("count") as HTMLElement;
@@ -172,7 +175,8 @@ const categories = [...new Set(people.map((p) => p.category).filter(Boolean))].s
 
     function render() {
       if (!people) return;
-      const q = search.value.trim().toLowerCase();
+      const spelling = search.value.trim().toLowerCase().normalize("NFC");
+      const q = searchKey(spelling);
       const cohort = fCohort.value;
       const category = fCategory.value;
       const reach = fReach.value;
@@ -182,21 +186,12 @@ const categories = [...new Set(people.map((p) => p.category).filter(Boolean))].s
         if (cohort && p.cohort_group !== cohort) return false;
         if (category && p.category !== category) return false;
         if (reach && reachKey(p) !== reach) return false;
-        if (q) {
-          const hay = `${p.name} ${p.milestone_by_age_26} ${p.early_history_summary} ${p.category}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
+        if (q && !p.searchText.includes(q)) return false;
         return true;
       });
 
       if (q && sort === "name") {
-        const searchRank = (person: Person) => {
-          const name = person.name.toLowerCase();
-          if (name === q) return 0;
-          if (name.startsWith(q)) return 1;
-          if (name.includes(q)) return 2;
-          return 3;
-        };
+        const searchRank = (person: Entry) => nameRank(person, q, spelling);
         list.sort((a, b) => searchRank(a) - searchRank(b) || a.name.localeCompare(b.name));
       }
       else if (sort === "age-asc") list.sort((a,b) => (a.age_at_milestone||0) - (b.age_at_milestone||0));
@@ -268,8 +263,12 @@ const categories = [...new Set(people.map((p) => p.category).filter(Boolean))].s
     });
 
     // Fetch data client-side instead of embedding
-    fetch("/data/people.json").then((response: Response) => response.json()).then((data: Person[]) => {
-      people = data;
+    fetch("/data/explore.json").then((response: Response) => response.json()).then((data: Person[]) => {
+      people = data.map((p) => ({
+        ...p,
+        nameKey: searchKey(p.name),
+        searchText: searchKey([p.name, p.milestone_by_age_26, p.early_history_summary, p.category].join(" ")),
+      }));
       render();
     }).catch(() => {
       results.innerHTML = '<div class="explore-state explore-state-error" role="alert"><strong>The atlas could not load.</strong><span>Refresh the page to try again.</span></div>';
