@@ -241,7 +241,7 @@ and curious readers who want the evidence behind the argument
 - **Two or more source domains:** 87.2% (3,120/3,580)
 - **Pass comparison/search evidence gate:** 71.8% (2,570/3,580)
 - **Condition factors (−1 to 3, never summed):** brought 3,580 scored (3 headwind), handed 3,580 scored (458 headwind), surrounded 3,580 scored (5 headwind)
-- **Listed source URLs:** 12,707
+- **Listed source URLs:** 12,704
 - **Canonical sitemap URLs:** 6,208
 - **Secondary double-coded records:** 16
 - **Source reachability audit:** 2,742/3,580 paths reviewed — 1,496 fully reachable, 1,238 partial, 8 failed. 838 paths added since the last pass are unaudited.
