@@ -274,8 +274,8 @@ for (const [id, subject, fact, source, next] of [
 const founderProfile = await read("person/spencer-mateega/index.html");
 const founderMarkdown = await read("person/spencer-mateega.md");
 if (
-  founderMarkdown.includes("23 when Forbes profiled him on April 9, 2026")
-  && founderMarkdown.includes("2025:** Founded AfterQuery")
+  founderMarkdown.includes("23 on April 9, 2026")
+  && founderMarkdown.includes("2025 Founded AfterQuery")
   && !founderProfile.includes("2025 · age")
   && founderProfile.includes("2026 · age 23")
 ) {
