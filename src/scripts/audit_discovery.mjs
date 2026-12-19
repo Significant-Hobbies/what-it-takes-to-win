@@ -271,6 +271,19 @@ for (const [id, subject, fact, source, next] of [
   }
 }
 
+for (const [id, answer, citation] of [
+  ["john-higgins", "Martin Herlihy in 2017", "https://tisch.nyu.edu/"],
+  ["sarah-sjostrom", "grew up in Haninge", "https://www.mitti.se/"],
+]) {
+  const html = await read(`person/${id}/index.html`);
+  const markdown = await read(`person/${id}.md`);
+  if (html.includes(answer) && html.includes(citation) && markdown.includes(answer)) {
+    passes.push(`Verified profile context for ${id}`);
+  } else {
+    failures.push(`Missing context or citation for ${id}`);
+  }
+}
+
 const founderProfile = await read("person/spencer-mateega/index.html");
 const founderMarkdown = await read("person/spencer-mateega.md");
 if (
