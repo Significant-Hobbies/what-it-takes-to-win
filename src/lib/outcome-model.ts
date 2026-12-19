@@ -12,7 +12,7 @@ export type OutcomePerson = {
   current_position?: string;
   current_position_year?: number;
   is_living?: boolean;
-  trajectory?: Array<{ year: number; age: number; title?: string; description?: string }>;
+  trajectory?: Array<{ year: number; age: number | null; title?: string; description?: string }>;
   primary_leverage_engine?: string;
   normalized_primary_engine?: string;
   secondary_engine?: string;

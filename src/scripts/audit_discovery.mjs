@@ -250,6 +250,7 @@ if (
 }
 
 for (const [id, subject, fact, source, next] of [
+  ["spencer-mateega", "AfterQuery", "23 on April 9, 2026", "www.forbes.com.au", "carlos-georgescu"],
   ["john-higgins", "Please Don’t Destroy", "producer Steve Higgins", "www.vanityfair.com", "ben-marshall"],
   ["sarah-sjostrom", "birthplace", "Rönninge", "sok.se", "katie-ledecky"],
 ]) {
@@ -268,6 +269,19 @@ for (const [id, subject, fact, source, next] of [
   } else {
     failures.push(`Missing profile answer, source or next path for ${id}`);
   }
+}
+
+const founderProfile = await read("person/spencer-mateega/index.html");
+const founderMarkdown = await read("person/spencer-mateega.md");
+if (
+  founderMarkdown.includes("23 when Forbes profiled him on April 9, 2026")
+  && founderMarkdown.includes("2025:** Founded AfterQuery")
+  && !founderProfile.includes("2025 · age")
+  && founderProfile.includes("2026 · age 23")
+) {
+  passes.push("Only report the founder’s dated age");
+} else {
+  failures.push("Check age and timeline parity on the AfterQuery profile");
 }
 
 const strongComparison = indexableComparisons[0];
