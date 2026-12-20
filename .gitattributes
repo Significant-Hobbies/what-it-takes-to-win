@@ -5,3 +5,4 @@
 # every dataset edit even when the edit itself was clean.
 src/data/*.csv -whitespace
 data/**/*.csv -whitespace
+public/data/*.csv -whitespace
