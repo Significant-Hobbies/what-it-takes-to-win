@@ -1,4 +1,5 @@
 ---
+import { relatedProfiles } from "../../lib/related-profiles.mjs";
 import Base from "../../layouts/Base.astro";
 import peopleData from "../../data/people.json";
 import { featuredPaths } from "../../data/documentary.mjs";
@@ -49,10 +50,7 @@ const leverageRows = barRows(LEVERAGE_FIELDS, p);
 const advantageRows = barRows(ADVANTAGE_FIELDS, p);
 const leverageProvenance = getPersonLeverageProvenance(p);
 
-const related = people
-  .filter((x) => x.person_id !== p.person_id && x.normalized_primary_engine === p.normalized_primary_engine)
-  .sort((a,b) => (b.total_leverage_score||0) - (a.total_leverage_score||0))
-  .slice(0, 6);
+const related = relatedProfiles(p, people);
 
 const personUrl = `https://paths.significanthobbies.com/person/${encodeURIComponent(p.person_id)}/`;
 const answer = new Map([
