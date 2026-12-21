@@ -470,23 +470,13 @@
     "scoring_confidence": "Medium"
   },
   {
-    "person_id": "elijah-renner",
-    "personal_endowment_score": 2,
-    "inherited_leverage_score": -1,
-    "catalytic_ecosystem_score": 2,
-    "endowment_summary": "Cold-emailed a Stanford AIMI researcher (Dr. Alaa Youssef), which led to AI/ML research opportunities. Won Regeneron STS scholarship. Admitted to Stanford CS. Accepted to YC S26 as CTO of Shepherd while a high school senior. Significant early achievement through self-driven initiative.",
-    "inherited_summary": "",
-    "ecosystem_summary": "Stanford AIMI research access (through cold-emailing), Regeneron STS scholarship, Stanford CS admission, YC S26 acceptance with $500K funding. Co-founder trio with Philip Meng and Ishan Ramrakhiani from high school. He gained access to research and startup communities through outreach and his work.",
-    "scoring_confidence": "Medium"
-  },
-  {
     "person_id": "philip-meng",
     "personal_endowment_score": 3,
     "inherited_leverage_score": 1,
     "catalytic_ecosystem_score": 2,
     "endowment_summary": "Published multiple AI research papers on LLM bias and low-resource languages at top conferences while still in high school. Interned at Animoca Brands and 645 Ventures. Hosted The Early Founder podcast interviewing young founders. Co-founded Shepherd and was accepted to YC S26 as CEO while a high school senior. Prodigy-level early research output.",
     "inherited_summary": "Internships at Animoca Brands and 645 Ventures while in high school suggest some early access to venture and tech networks. Stanford admission. Some family or network advantage implied by early internship access, though details are limited.",
-    "ecosystem_summary": "Published AI research at top conferences provided academic credibility. Internships at Animoca Brands and 645 Ventures provided industry exposure. Stanford admission. Co-founder trio with Elijah Renner and Ishan Ramrakhiani. YC S26 acceptance with $500K. Podcast platform provided network-building tool. Strong ecosystem access for a high school student.",
+    "ecosystem_summary": "Published AI research at top conferences provided academic credibility. Internships at Animoca Brands and 645 Ventures provided industry exposure. Stanford admission. Co-founder trio with another co-founder and Ishan Ramrakhiani. YC S26 acceptance with $500K. Podcast platform provided network-building tool. Strong ecosystem access for a high school student.",
     "scoring_confidence": "Medium"
   },
   {
@@ -496,7 +486,7 @@
     "catalytic_ecosystem_score": 1,
     "endowment_summary": "Conducted research at Dartmouth and was admitted to Stanford's BMC program before co-founding Shepherd. Serves as CPO handling product and design. Above-average ability but very little is publicly documented about early life or exceptional achievements.",
     "inherited_summary": "Very little publicly documented about family background, wealth, or connections. Stanford BMC admission suggests strong academic record. No clear evidence of domain family background or significant advantages.",
-    "ecosystem_summary": "Dartmouth research access, Stanford BMC program admission, co-founder trio with Philip Meng and Elijah Renner from high school. YC S26 acceptance with $500K. The complementary three-person co-founder team is the strongest documented ecosystem advantage.",
+    "ecosystem_summary": "Dartmouth research access, Stanford BMC program admission, co-founder trio with Philip Meng and another co-founder from high school. YC S26 acceptance with $500K. The complementary three-person co-founder team is the strongest documented ecosystem advantage.",
     "scoring_confidence": "Low"
   }
 ]

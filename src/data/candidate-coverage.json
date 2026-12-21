@@ -13,7 +13,7 @@
     "research_passed": 3,
     "publication_passed": 3
   },
-  "total_candidates": 10343,
+  "total_candidates": 10342,
   "lifecycle": {
     "discovered": 0,
     "enriched": 0,
@@ -21,13 +21,13 @@
     "researched": 0,
     "eligible": 961,
     "ineligible": 2685,
-    "published": 3580,
+    "published": 3579,
     "stale": 0
   },
   "fields": [
     {
       "label": "Founders / operators",
-      "count": 5186
+      "count": 5185
     },
     {
       "label": "Athletes",
@@ -105,7 +105,7 @@
     },
     {
       "label": "2000s",
-      "count": 337
+      "count": 336
     },
     {
       "label": "2010s",
@@ -119,7 +119,7 @@
   "geographies": [
     {
       "label": "Unknown",
-      "count": 7430
+      "count": 7429
     },
     {
       "label": "France",
@@ -745,7 +745,7 @@
     },
     {
       "label": "unknown",
-      "count": 10336
+      "count": 10335
     }
   ],
   "stale_sources": 0,
@@ -755,7 +755,7 @@
     {
       "id": "published-corpus",
       "label": "Published Paths corpus",
-      "candidates": 3580,
+      "candidates": 3579,
       "snapshot_date": "2026-08-26",
       "age_days": 0,
       "stale": false
@@ -787,7 +787,7 @@
     {
       "id": "creator-queue",
       "label": "Creator candidate queue",
-      "candidates": 476,
+      "candidates": 475,
       "snapshot_date": "2026-07-30",
       "age_days": 27,
       "stale": false
