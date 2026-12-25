@@ -95,7 +95,7 @@ const reliability = JSON.parse(
 // Mirrors audit_discovery.mjs: core surfaces, the essays index plus each
 // published essay, the luck directory plus each case, one URL per person, and
 // one per evidence-gated comparison.
-const CORE_SURFACES = 11;
+const CORE_SURFACES = 12; // Eleven core pages plus the changelog.
 const ESSAY_URLS = 1 + (await readdir(path.join(root, "src", "pages", "essays")))
   .filter((file) => file.endsWith(".md")).length;
 const luckUrls = 1 + luckCases.length;
