@@ -2,7 +2,7 @@
 import "../styles/paths-identity.css";
 
 const links = [
-  { href: "/", label: "Journey", related: ["/turning-points/"] },
+  { href: "/#the-survivor", label: "Journey", related: ["/turning-points/"] },
   { href: "/insights/", label: "Evidence", related: ["/coverage/", "/methodology/", "/first-proof/"] },
   { href: "/essays/", label: "Articles", related: [] },
   { href: "/explore/", label: "Explore", related: ["/person/", "/compare/", "/am-i-the-next/"] },
@@ -40,7 +40,7 @@ const current = ({ href, related }: (typeof links)[number]) => {
   }
   .paths-wordmark {
     color: var(--paths-ink);
-    font: italic 44px/1 "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    font: italic 36px/1 var(--display);
     letter-spacing: -.035em;
     text-decoration: none;
     min-height: 48px;
@@ -60,7 +60,7 @@ const current = ({ href, related }: (typeof links)[number]) => {
     text-underline-offset: 8px;
     text-decoration-thickness: 1px;
   }
-  .paths-navigation a[aria-current], .paths-navigation a:hover { color: var(--paths-ink); text-decoration-line: underline; }
+  .paths-navigation a[aria-current], .paths-navigation a:hover { color: var(--paths-ink); text-decoration-line: underline; text-decoration-color: var(--thread); text-decoration-thickness: 2px; }
   .paths-wordmark:hover { color: var(--paths-muted); text-decoration: none; }
   .paths-masthead a:focus-visible { outline: 2px solid var(--paths-ink); outline-offset: 5px; border-radius: 2px; }
   @media (max-width: 1000px) {

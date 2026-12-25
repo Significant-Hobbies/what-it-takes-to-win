@@ -78,3 +78,21 @@ test('authored worksheet and interpretation constraints survive full source rend
     assert.equal(group.includes('Disallow: /first-proof/research'), training);
   }
 });
+
+test('Paths home keeps each anonymous figure connected to its story and public source', async () => {
+  const html = await readFile(join(dist, 'index.html'), 'utf8');
+  const figures = [...html.matchAll(/<a class="figure" href="#([^"]+)">([\s\S]*?)<\/a>/g)];
+  assert.ok(figures.length >= 10);
+  assert.equal(new Set(figures.map(([, key]) => key)).size, figures.length);
+  for (const [, key, card] of figures) {
+    await access(join(dist, 'collection', key + '.webp'));
+    const story = html.split('class="story" id="' + key + '"')[1]?.split('</article>')[0];
+    assert.ok(story, key);
+    const name = story.match(/<h2[^>]*>([^<]+)/)?.[1];
+    assert.ok(name && !card.includes(name), key);
+    assert.match(story, /href="https:\/\//);
+    const path = story.match(/href="(\/(?:person|essays)\/[^"]+\/)"/)?.[1];
+    assert.ok(path);
+    await access(join(dist, path, 'index.html'));
+  }
+});

@@ -7,7 +7,7 @@
 // one command instead of a manual export.
 //
 //   pnpm run render:og
-import { access, copyFile, mkdtemp, rm } from "node:fs/promises";
+import { access, copyFile, mkdir, mkdtemp, rm } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -53,6 +53,8 @@ try {
   const stagedSvg = path.join(workspace, "og-image.svg");
   const stagedPng = path.join(workspace, "og-image.png");
   await copyFile(svg, stagedSvg);
+  await mkdir(path.join(workspace, "collection"));
+  await copyFile(path.join(root, "public/collection/hand.webp"), path.join(workspace, "collection/hand.webp"));
   const result = spawnSync(
     browser,
     [

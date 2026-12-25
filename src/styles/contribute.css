@@ -46,22 +46,22 @@
 
 .contribute-boundary {
   padding: 28px;
-  background: var(--survey-ink);
-  color: var(--sheet);
-  transform: rotate(0.35deg);
+  background: var(--index-sheet);
+  color: var(--text);
+  border-top: 2px solid var(--thread);
 }
 
 .contribute-boundary strong {
   display: block;
   margin: 12px 0;
-  color: var(--sheet);
+  color: var(--text);
   font-size: 22px;
   line-height: 1.2;
 }
 
 .contribute-boundary p {
   margin: 0;
-  color: color-mix(in srgb, var(--sheet) 76%, transparent);
+  color: color-mix(in srgb, var(--text) 76%, transparent);
   font-size: 13px;
   line-height: 1.65;
 }

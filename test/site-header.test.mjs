@@ -13,7 +13,7 @@ test("shared masthead retains native navigation and the Paths wordmark", () => {
   assert.match(layout, /<SiteHeader \/>/);
   assert.match(home, /<SiteHeader \/>/);
   assert.match(home, /<GalleryPage content=\{content\} header=\{false\}/);
-  for (const [href, label] of [["/", "Journey"], ["/insights/", "Evidence"], ["/essays/", "Articles"], ["/explore/", "Explore"]]) {
+  for (const [href, label] of [["/#the-survivor", "Journey"], ["/insights/", "Evidence"], ["/essays/", "Articles"], ["/explore/", "Explore"]]) {
     assert.ok(header.includes(`href: "${href}", label: "${label}"`));
   }
   assert.doesNotMatch(header, /brand-mark|brand-subtitle|link.index|<script/);

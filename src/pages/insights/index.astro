@@ -82,10 +82,10 @@ const TIER_OFFSETS: Record<number, [number, number]> = {
   4: [0.16, -0.16],
 };
 const TIER_COLORS: Record<number, string> = {
-  1: "#879cff",
-  2: "#77cdb8",
+  1: "#e28273",
+  2: "#8eb9b0",
   3: "#d5af68",
-  4: "#8f98aa",
+  4: "#b8ada3",
 };
 const overlapBuckets = new Map<string, {
   tier: number;
@@ -723,19 +723,19 @@ const overlapChartData = {
             },
           };
           const axisStyle = {
-            axisLine: { lineStyle: { color: "#323a4d" } },
+            axisLine: { lineStyle: { color: "#564b43" } },
             axisTick: { show: false },
-            axisLabel: { color: "#9aa3b2", fontSize: 10 },
-            splitLine: { lineStyle: { color: "#1c2230" } },
+            axisLabel: { color: "#c4bcb1", fontSize: 10 },
+            splitLine: { lineStyle: { color: "#342e29" } },
           };
           const makeScatterOption = () => ({
             ...sharedOption,
             color: chartData.series.map((series) => series.color),
             tooltip: {
               trigger: "item",
-              backgroundColor: "#161b27",
-              borderColor: "#323a4d",
-              textStyle: { color: "#e6e9ef", fontSize: 12 },
+              backgroundColor: "#181411",
+              borderColor: "#564b43",
+              textStyle: { color: "#f8f2e7", fontSize: 12 },
               formatter: (params) => {
                 const point = params.data;
                 const tier = chartData.series[params.seriesIndex];
@@ -756,7 +756,7 @@ const overlapChartData = {
               name: "Starting advantage →",
               nameLocation: "middle",
               nameGap: 38,
-              nameTextStyle: { color: "#9aa3b2", fontSize: 11, fontWeight: 600 },
+              nameTextStyle: { color: "#c4bcb1", fontSize: 11, fontWeight: 600 },
               ...axisStyle,
             },
             yAxis: {
@@ -767,7 +767,7 @@ const overlapChartData = {
               name: "Built / converted leverage →",
               nameLocation: "middle",
               nameGap: 42,
-              nameTextStyle: { color: "#9aa3b2", fontSize: 11, fontWeight: 600 },
+              nameTextStyle: { color: "#c4bcb1", fontSize: 11, fontWeight: 600 },
               ...axisStyle,
             },
             series: chartData.series.map((tier) => ({
@@ -778,12 +778,12 @@ const overlapChartData = {
               itemStyle: {
                 color: tier.color,
                 opacity: 0.72,
-                borderColor: "#0b0d12",
+                borderColor: "#000000",
                 borderWidth: 1,
               },
               emphasis: {
                 scale: 1.2,
-                itemStyle: { opacity: 1, borderColor: "#e6e9ef" },
+                itemStyle: { opacity: 1, borderColor: "#f8f2e7" },
               },
             })),
           });
@@ -791,9 +791,9 @@ const overlapChartData = {
             ...sharedOption,
             tooltip: {
               trigger: "item",
-              backgroundColor: "#161b27",
-              borderColor: "#323a4d",
-              textStyle: { color: "#e6e9ef", fontSize: 12 },
+              backgroundColor: "#181411",
+              borderColor: "#564b43",
+              textStyle: { color: "#f8f2e7", fontSize: 12 },
               formatter: (params) => {
                 const point = params.data;
                 return [
@@ -811,7 +811,7 @@ const overlapChartData = {
               name: "Starting advantage →",
               nameLocation: "middle",
               nameGap: 34,
-              nameTextStyle: { color: "#9aa3b2", fontSize: 11, fontWeight: 600 },
+              nameTextStyle: { color: "#c4bcb1", fontSize: 11, fontWeight: 600 },
               ...axisStyle,
               axisLabel: {
                 ...axisStyle.axisLabel,
@@ -825,7 +825,7 @@ const overlapChartData = {
               name: "Built / converted leverage →",
               nameLocation: "middle",
               nameGap: 38,
-              nameTextStyle: { color: "#9aa3b2", fontSize: 11, fontWeight: 600 },
+              nameTextStyle: { color: "#c4bcb1", fontSize: 11, fontWeight: 600 },
               ...axisStyle,
               axisLabel: {
                 ...axisStyle.axisLabel,
@@ -843,19 +843,19 @@ const overlapChartData = {
               itemHeight: 8,
               itemGap: 8,
               selectedMode: false,
-              textStyle: { color: "#9aa3b2", fontSize: 10 },
+              textStyle: { color: "#c4bcb1", fontSize: 10 },
               pieces: [
-                { value: 1, label: "1 tier", color: "#283449" },
-                { value: 2, label: "2", color: "#536ba0" },
-                { value: 3, label: "3", color: "#77a6c8" },
+                { value: 1, label: "1 tier", color: "#462626" },
+                { value: 2, label: "2", color: "#874541" },
+                { value: 3, label: "3", color: "#ca7263" },
                 { value: 4, label: "4 tiers", color: "#9fd8c6" },
               ],
             },
             series: [{
               type: "heatmap",
               data: chartData.cells,
-              itemStyle: { borderColor: "#0b0d12", borderWidth: 1 },
-              emphasis: { itemStyle: { borderColor: "#e6e9ef", borderWidth: 2 } },
+              itemStyle: { borderColor: "#000000", borderWidth: 1 },
+              emphasis: { itemStyle: { borderColor: "#f8f2e7", borderWidth: 2 } },
             }],
           });
           const chart = initChart("chart-overlap", mobileQuery.matches ? makeHeatmapOption() : makeScatterOption());

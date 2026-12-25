@@ -3,7 +3,8 @@ import Base from "@saas-maker/templates/Base.astro";
 import { GalleryPage } from "@saas-maker/templates/gallery-page";
 import { baseProps } from "@saas-maker/templates/page";
 import { galleryContent } from "@saas-maker/templates/schema";
-import { footerContent } from "../lib/footer";
+import Collector from "../components/Collector.astro";
+import StudioFooter from "../components/StudioFooter.astro";
 import home from "../content/home.json";
 import Clarity from "../components/Clarity.astro";
 import SiteHeader from "../components/SiteHeader.astro";
@@ -33,13 +34,13 @@ const content = galleryContent.parse({
     },
   },
 });
-if (content.footer) content.footer = footerContent;
+
 ---
 
 <Base {...baseProps(content)}>
   <Fragment slot="head">
-    <link rel="preload" as="image" href={content.hero.image} fetchpriority="high" />
-    <meta name="theme-color" content="#eef0e7" />
+    <link rel="preload" as="image" href="/collection/hand.webp" fetchpriority="high" />
+    <meta name="theme-color" content="#000000" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="alternate" type="text/markdown" href={identity.url + "/index.md"} />
     <meta name="ai-summary" content={content.page.description} />
@@ -59,6 +60,8 @@ if (content.footer) content.footer = footerContent;
     ></script>
     <script is:inline>
       document.addEventListener("DOMContentLoaded", () => {
+        const skip = document.querySelector('a[href="#main"]');
+        if (skip) skip.href = "#collection";
         const events = { "#the-start": "journey_continued", "/explore/": "archive_opened" };
         for (const link of document.querySelectorAll("a[href]")) {
           const name = events[link.getAttribute("href")];
@@ -67,16 +70,18 @@ if (content.footer) content.footer = footerContent;
       }, { once: true });
     </script>
   </Fragment>
-  <SiteHeader />
+  <Collector />
   <div id="the-survivor" class="paths-home">
-    <GalleryPage content={content} header={false} />
+    <SiteHeader />
+    <GalleryPage content={content} header={false} footer={false} />
   </div>
+  <StudioFooter />
 </Base>
 
 <style>
   .paths-home :global(#main) {
-    --cover-ink: #14251f;
-    --cover-paper: #e9e6b9;
+    --cover-ink: #000000;
+    --cover-paper: #f8f2e7;
     --background: var(--paths-paper);
     --foreground: var(--paths-ink);
     --muted-foreground: var(--paths-muted);
@@ -86,6 +91,7 @@ if (content.footer) content.footer = footerContent;
     --brand-ink: var(--paths-ink);
     --accent-ink: var(--paths-ink);
     --ring: var(--paths-ink);
+    --font-display: var(--display);
     --font-text: var(--paths-sans);
     background: var(--background);
     color: var(--foreground);
@@ -103,7 +109,7 @@ if (content.footer) content.footer = footerContent;
     --background: var(--cover-ink);
     --foreground: var(--cover-paper);
     --brand-ink: var(--cover-paper);
-    --muted-foreground: #d2e2e5;
+    --muted-foreground: #c4bcb1;
     color: var(--foreground);
   }
 
@@ -116,7 +122,7 @@ if (content.footer) content.footer = footerContent;
 
   @media (min-width: 48rem) {
     .paths-home :global(#main > section:first-child) {
-      min-height: clamp(35rem, 76vh, 48rem);
+      min-height: clamp(30rem, 65vh, 45rem);
     }
   }
 </style>

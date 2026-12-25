@@ -1,0 +1,171 @@
+---
+import { archiveStories } from "../data/collection";
+import { featuredPaths } from "../data/documentary.mjs";
+import "../styles/collection.css";
+
+const illustrations: Record<string, string> = {
+  "everyone-has-lost-their-marbles": "marbles",
+  "who-filled-the-kings-jug": "jug",
+};
+// Load the essay bodies without importing the archive layout and its global styles.
+const essays = Object.entries(import.meta.glob<import("astro").MarkdownInstance<{ author?: string; aiWritten?: boolean; title: string; subtitle?: string; readingMinutes: number; date: string }>>(
+  "../pages/essays/*.md", { eager: true, query: "?astroMarkdownContentEntry" },
+)).filter(([, { frontmatter }]) => frontmatter.author === "Sarthak Agrawal" && !frontmatter.aiWritten)
+  .map(([file, { frontmatter, Content }]) => {
+    const slug = file.split("/").pop()!.replace(/\.md$/, "");
+    return { ...frontmatter, Content, slug, illustration: illustrations[slug] };
+  })
+  .sort((a, b) => b.date.localeCompare(a.date));
+
+const figures = [
+  { id: "serena-williams", art: "tennis", hook: "A champion at seventeen.", question: "How many years fit inside a teenage win?" },
+  { id: "bonnie-tyler", art: "singer", hook: "A scout walked into a club.", question: "Who else was singing that night?" },
+  { id: "bill-gates", art: "computing", hook: "A computer at thirteen.", question: "Who paid for those first hours?" },
+];
+const stories = [
+  {
+    id: "patti-tani", name: "Patti Tani", art: "artist", field: "Design engineering",
+    hook: "One week of React.", question: "What had she learned before that week began?",
+    opening: "Three team prizes. One week with a new tool.",
+    steps: [
+      { when: "Before React", title: "A monster wouldn’t flash.", text: "She wanted an enemy in her game to flash white when a player hit it. Changing its colour did nothing. She learned how to work with shaders to make a fraction of a second look right." },
+      { when: "January 2024", title: "Four people built StudyScout.", text: "At nwHacks, she designed and built the interface for finding a study space. Her teammates handled the sensors, the map and the data. Together they won three sponsor prizes." },
+      { when: "August 2024", title: "The work after launch.", text: "Firezone shipped her landing page. When the animated row of logos spilled past its edges, she went back and fixed it." },
+    ],
+    reflection: "I was counting from her first week of React. I’d left out the game, the stubborn monster and the three other people in the room.",
+    source: "https://devpost.com/software/studyscout", sourceLabel: "StudyScout team account", href: "/essays/patti-tani/",
+  },
+  ...figures.map(figure => {
+    const path = featuredPaths.find(item => item.id === figure.id);
+    if (!path) throw new Error(`Missing featured path: ${figure.id}`);
+    return { ...path, ...figure, href: `/person/${path.id}/` };
+  }),
+  ...archiveStories,
+];
+---
+<div class="collector">
+    <main id="top">
+      <section class="cover" aria-labelledby="title">
+        <header><a class="wordmark" href="#top">Paths</a><nav><a href="#writing">Writing</a><a href="#about">About</a></nav></header>
+        <div class="sleeve"><img src="/collection/hand.webp" alt="A hand in a red sweater holds a tiny wooden artist." fetchpriority="high" width="1004" height="993" /></div>
+        <div class="intro">
+          <h1 id="title">I collect<br/>people<span>.</span></h1>
+          <p>Explore their lives so you can<br/>stop judging yours.</p>
+          <a class="action" href="#collection">Open the collection <i aria-hidden="true">→</i></a>
+        </div>
+      </section>
+      <section id="collection" class="chapter" aria-labelledby="collection-title" tabindex="-1">
+        <div class="bar"><a class="wordmark" href="#top">Paths</a><a href="/explore/">Explore the archive ↗</a></div>
+        <div class="shelf-heading">
+          <h2 id="collection-title">Choose a life<span>.</span></h2>
+          <div class="shelf-controls" hidden>
+            <output aria-live="polite"></output>
+            <button type="button" aria-controls="figures" aria-label="Previous lives">←</button>
+            <button type="button" aria-controls="figures" aria-label="More lives">→</button>
+          </div>
+        </div>
+        <div class="figures" id="figures">
+          {stories.map((story, index) => (
+            <a class="figure" href={`#${story.art}`}>
+              <img src={`/collection/${story.art}.webp`} width="654" height="980" loading="lazy" alt="" />
+              <small>{String(index+1).padStart(2,"0")} &nbsp; / &nbsp; {story.field}</small>
+              <strong>{story.hook}</strong>
+              <div>{story.question}</div>
+              <i aria-hidden="true">→</i>
+            </a>
+          ))}
+        </div>
+      </section>
+      <section class="chapter" id="writing" aria-labelledby="writing-title" tabindex="-1">
+        <div class="bar"><a class="wordmark" href="#top">Paths</a><a href="#collection">Collection ↑</a></div>
+        <h2 id="writing-title">Writing<span>.</span></h2>
+        {essays.map(essay => (
+          <a class="post" href={`#${essay.slug}`}>
+            {essay.illustration && <img src={`/collection/${essay.illustration}.webp`} width="640" height="640" alt="" loading="lazy" />}
+            <div>
+              <small>{essay.author} · {essay.readingMinutes} min read</small>
+              <h3>{essay.title}</h3>
+              <p>{essay.subtitle}</p>
+            </div>
+            <i aria-hidden="true">→</i>
+          </a>
+        ))}
+      </section>
+      <section class="chapter" id="about" tabindex="-1">
+        <h2>Why Paths<span>?</span></h2>
+        <p>Maybe you’ve looked up how old someone was when they did something remarkable. Then you did the maths.</p>
+        <p>Look a little earlier. A school bought a computer. A family moved. A stranger happened to be listening.</p>
+        <p>What would you see if you gave your own story that much room?</p>
+        <a class="action" href="#the-survivor">Take the guided journey <i aria-hidden="true">→</i></a>
+      </section>
+    </main>
+    {essays.map(({ Content, slug, title, author, readingMinutes }) => (
+      <article class="story essay" id={slug} tabindex="-1" aria-labelledby={`${slug}-title`}>
+        <a class="back" href="#writing">← &nbsp; Writing</a>
+        <small>{author} · {readingMinutes} min read</small>
+        <h2 id={`${slug}-title`}>{title}</h2>
+        <div class="prose"><Content /></div>
+        <a class="action" href="#writing">Back to writing <i aria-hidden="true">↑</i></a>
+      </article>
+    ))}
+    {stories.map((story,index) => (
+      <article class="story" id={story.art} tabindex="-1" aria-labelledby={story.id}>
+        <div class="portrait"><img src={`/collection/${story.art}.webp`} alt="" width="654" height="980" loading="lazy" /></div>
+        <div class="narrative">
+          <a class="back" href="#collection">← &nbsp; Collection</a>
+          <small>{String(index+1).padStart(2,"0")} &nbsp; / &nbsp; {story.field}</small>
+          <h2 id={story.id}>{story.name}<span>.</span></h2>
+          <p class="opening">{story.opening}</p>
+          {story.steps.map(step => (
+            <section>
+              <small>{step.when}</small>
+              <h3>{step.title}</h3>
+              <p>{step.text}</p>
+            </section>
+          ))}
+          <blockquote>{story.reflection}</blockquote>
+          <p class="links"><a href={story.href}>Full profile and sources ↗</a><a href={story.source}>{story.sourceLabel} ↗</a></p>
+          <a class="action" href={`#${stories[(index+1)%stories.length].art}`}>Next life <i aria-hidden="true">→</i></a>
+        </div>
+      </article>
+    ))}
+</div>
+<script>
+  const strip = document.querySelector<HTMLElement>("#figures")!;
+  const controls = document.querySelector<HTMLElement>(".shelf-controls")!;
+  const [previous, next] = controls.querySelectorAll("button");
+  const range = controls.querySelector("output")!;
+  const cards = Array.from(strip.querySelectorAll("a"));
+
+  function updateShelf() {
+    if (!strip.clientWidth) return;
+    const width = cards[1].offsetLeft - cards[0].offsetLeft;
+    const first = Math.round(strip.scrollLeft / width);
+    const visible = Math.round(strip.clientWidth / width);
+    const last = Math.min(cards.length, first + visible);
+    controls.hidden = cards.length <= visible;
+    previous.disabled = first === 0;
+    next.disabled = last === cards.length;
+    const label = `${first + 1}–${last} / ${cards.length}`;
+    if (range.value !== label) range.value = label;
+  }
+
+  function move(direction: number) {
+    const step = cards[1].offsetLeft - cards[0].offsetLeft;
+    strip.scrollBy({ left: direction * step * Math.round(strip.clientWidth / step) });
+  }
+
+  previous.onclick = () => move(-1);
+  next.onclick = () => move(1);
+  strip.addEventListener("keydown", event => {
+    if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+    event.preventDefault();
+    const index = cards.indexOf(document.activeElement as HTMLAnchorElement);
+    const direction = event.key === "ArrowLeft" ? -1 : 1;
+    if (index < 0) move(direction);
+    else cards[index + direction]?.focus();
+  });
+  strip.addEventListener("scroll", updateShelf, { passive: true });
+  new ResizeObserver(updateShelf).observe(strip);
+  updateShelf();
+</script>
