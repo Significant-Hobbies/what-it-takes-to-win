@@ -1,0 +1,97 @@
+---
+import { featuredPaths } from "../../data/documentary.mjs";
+import "../../styles/collection.css";
+
+const figures = [
+  { id: "serena-williams", art: "tennis", hook: "A champion at seventeen.", question: "How many years fit inside a teenage win?" },
+  { id: "bonnie-tyler", art: "singer", hook: "A scout walked into a club.", question: "Who else was singing that night?" },
+  { id: "bill-gates", art: "computing", hook: "A computer at thirteen.", question: "Who paid for those first hours?" },
+];
+const stories = [
+  {
+    id: "patti-tani", name: "Patti Tani", art: "artist", field: "Design engineering",
+    hook: "One week of React.", question: "What had she learned before that week began?",
+    opening: "Three team prizes. One week with a new tool.",
+    steps: [
+      { when: "Before React", title: "A monster wouldn’t flash.", text: "She wanted an enemy in her game to flash white when a player hit it. Changing its colour did nothing. She learned how to work with shaders to make a fraction of a second look right." },
+      { when: "January 2024", title: "Four people built StudyScout.", text: "At nwHacks, she designed and built the interface for finding a study space. Her teammates handled the sensors, the map and the data. Together they won three sponsor prizes." },
+      { when: "August 2024", title: "The work after launch.", text: "Firezone shipped her landing page. When the animated row of logos spilled past its edges, she went back and fixed it." },
+    ],
+    reflection: "I was counting from her first week of React. I’d left out the game, the stubborn monster and the three other people in the room.",
+    source: "https://devpost.com/software/studyscout", sourceLabel: "StudyScout team account", href: "/essays/patti-tani/",
+  },
+  ...figures.map(figure => {
+    const path = featuredPaths.find(item => item.id === figure.id);
+    if (!path) throw new Error(`Missing featured path: ${figure.id}`);
+    return { ...path, ...figure, href: `/person/${path.id}/` };
+  }),
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="robots" content="noindex" />
+    <title>Paths — I collect people.</title>
+    <meta name="description" content="I study their lives so I can stop judging mine. Four stories about the years before a breakthrough." />
+    <link rel="icon" href="/favicon.svg" />
+  </head>
+  <body>
+    <main id="top">
+      <section class="cover" aria-labelledby="title">
+        <header><a class="wordmark" href="#top">Paths</a><a href="#about">About</a></header>
+        <div class="sleeve"><img src="/collection/hand.webp" alt="A hand in a red sweater holds a tiny wooden artist." fetchpriority="high" width="1004" height="993" /></div>
+        <div class="intro">
+          <h1 id="title">I collect<br/>people<span>.</span></h1>
+          <p>I study their lives so I can<br/>stop judging mine.</p>
+          <a class="action" href="#collection">Open the collection <i aria-hidden="true">→</i></a>
+        </div>
+      </section>
+      <section id="collection" class="chapter" aria-labelledby="collection-title" tabindex="-1">
+        <div class="bar"><a class="wordmark" href="#top">Paths</a><a href="/explore/">Explore the archive ↗</a></div>
+        <h2 id="collection-title">Choose a life<span>.</span></h2>
+        <div class="figures">
+          {stories.map((story, index) => (
+            <a class="figure" href={`#${story.art}`}>
+              <img src={`/collection/${story.art}.webp`} width="654" height="980" loading="lazy" alt="" />
+              <small>0{index+1} &nbsp; / &nbsp; {story.field}</small>
+              <strong>{story.hook}</strong>
+              <div>{story.question}</div>
+              <i aria-hidden="true">→</i>
+            </a>
+          ))}
+        </div>
+      </section>
+      <section class="chapter" id="about" tabindex="-1">
+        <h2>Why I collect<span>.</span></h2>
+        <p>I kept looking up how old people were when they did something remarkable. Then I’d work out how much time I had left.</p>
+        <p>So I started looking up what came before. A school that bought a computer. A family that moved. A stranger who happened to be listening.</p>
+        <p>I keep these stories here for the days I start doing the maths again.</p>
+        <a class="action" href="#collection">Back to the collection <i aria-hidden="true">↑</i></a>
+      </section>
+    </main>
+    {stories.map((story,index) => (
+      <article class="story" id={story.art} tabindex="-1" aria-labelledby={story.id}>
+        <div class="portrait"><img src={`/collection/${story.art}.webp`} alt="" width="654" height="980" loading="lazy" /></div>
+        <div class="narrative">
+          <a class="back" href="#collection">← &nbsp; Collection</a>
+          <small>0{index+1} &nbsp; / &nbsp; {story.field}</small>
+          <h2 id={story.id}>{story.name}<span>.</span></h2>
+          <p class="opening">{story.opening}</p>
+          {story.steps.map(step => (
+            <section>
+              <small>{step.when}</small>
+              <h3>{step.title}</h3>
+              <p>{step.text}</p>
+            </section>
+          ))}
+          <blockquote>{story.reflection}</blockquote>
+          <p class="links"><a href={story.href}>Full profile and sources ↗</a><a href={story.source}>{story.sourceLabel} ↗</a></p>
+          <a class="action" href={`#${stories[(index+1)%stories.length].art}`}>Next life <i aria-hidden="true">→</i></a>
+        </div>
+      </article>
+    ))}
+  </body>
+</html>
