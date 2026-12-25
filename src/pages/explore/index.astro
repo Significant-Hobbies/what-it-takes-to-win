@@ -2,6 +2,12 @@
 import Base from "../../layouts/Base.astro";
 import peopleData from "../../data/people.json";
 
+const profiles = Object.values(
+  import.meta.glob<{ frontmatter: { profileNames?: string[]; title: string; canonicalPath: string } }>(
+    "../essays/*.md", { eager: true },
+  ),
+).flatMap(({ frontmatter }) => frontmatter.profileNames ? [frontmatter] : []);
+
 const people = peopleData;
 const cohorts = [...new Set(people.map((p) => p.cohort_group).filter(Boolean))].sort();
 const categories = [...new Set(people.map((p) => p.category).filter(Boolean))].sort();
@@ -88,6 +94,15 @@ const categories = [...new Set(people.map((p) => p.category).filter(Boolean))].s
     </div>
   </section>
 
+  {profiles.map(profile => (
+    <div data-profile-names={profile.profileNames?.join("|")} hidden>
+      <aside class="explore-contribution">
+        <span>Profile essay</span>
+        <p>{profile.title}</p>
+        <a href={profile.canonicalPath}>Read profile →</a>
+      </aside>
+    </div>
+  ))}
   <div class="person-grid" id="results">
     <div class="explore-state" role="status">Loading published paths…</div>
   </div>
@@ -173,6 +188,10 @@ const categories = [...new Set(people.map((p) => p.category).filter(Boolean))].s
       window.history.replaceState({}, "", query ? `${window.location.pathname}?${query}` : window.location.pathname);
     }
 
+    const essays = Array.from(document.querySelectorAll<HTMLElement>("[data-profile-names]"), element => ({
+      element, names: searchKey(element.dataset.profileNames ?? "").split("|"),
+    }));
+
     function render() {
       if (!people) return;
       const spelling = search.value.trim().toLowerCase().normalize("NFC");
@@ -208,6 +227,17 @@ const categories = [...new Set(people.map((p) => p.category).filter(Boolean))].s
       clearFilters.disabled = filterLabels.length === 0 && sort === "name";
       syncUrl();
 
+      let matches = 0;
+      for (const { element, names } of essays) {
+        element.hidden = !!(cohort || category || reach) || q.length < 3 || !names.some(name => name.includes(q));
+        if (!element.hidden) matches++;
+      }
+      if (list.length === 0 && matches) {
+        countEl.textContent = matches === 1 ? "1 profile essay" : matches + " profile essays";
+        results.replaceChildren();
+        resultsActions.hidden = true;
+        return;
+      }
       if (list.length === 0) {
         countEl.textContent = `0 of ${people.length.toLocaleString()} paths`;
         results.innerHTML = '<div class="explore-state explore-state-empty" role="status"><strong>No paths match this combination.</strong><span>Remove a filter or return to the full atlas.</span><button class="filter-reset" data-clear-filters type="button">Clear all filters</button></div>';
