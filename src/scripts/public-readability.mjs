@@ -69,11 +69,20 @@ export async function generatePublicReadability(options) {
     const target = collection ? `/${collection}/:slug.md` : new URL(route.md).pathname;
     directAliases.set(alias, target);
   }
-  await emit('/_redirects', [...directAliases].sort(([a], [b]) => Number(a.includes(':slug')) - Number(b.includes(':slug'))).flatMap(([alias, target]) => [
+  const movedEssay = [
+    '/essays/patti-tani /person/patti-tani/ 301',
+    '/essays/patti-tani/ /person/patti-tani/ 301',
+    '/essays/patti-tani.md /person/patti-tani.md 301',
+    '/api/md/essays/patti-tani /person/patti-tani.md 301',
+    '/api/md/essays/patti-tani/ /person/patti-tani.md 301',
+  ];
+  await emit('/_redirects', movedEssay.concat([...directAliases].sort(([a], [b]) => Number(a.includes(':slug')) - Number(b.includes(':slug'))).flatMap(([alias, target]) => [
     `${alias} ${target} 200`, `${alias}/ ${target} 200`,
-  ]).join('\n') + '\n');
-  await emit('/llms.txt', buildMarkdownIndex(manifest, routes));
-  await emit('/llms-full.txt', fullGuide + '\n\n' + await buildFullMarkdown(manifest, routes, (path) => pages[path], { maxChars: 500000 - fullGuide.length - 2 }));
+  ])).join('\n') + '\n');
+  const portraits = new Set(portraitEntries.map(entry => `/person/${entry.person_id}/`));
+  const guideRoutes = [...routes.filter(route => portraits.has(route.path)), ...routes.filter(route => !portraits.has(route.path))];
+  await emit('/llms.txt', buildMarkdownIndex(manifest, guideRoutes));
+  await emit('/llms-full.txt', fullGuide + '\n\n' + await buildFullMarkdown(manifest, guideRoutes, (path) => pages[path], { maxChars: 500000 - fullGuide.length - 2 }));
   await emit('/ai.txt', buildAiTxt(manifest, routes));
   await emit('/robots.txt', robots());
   const xml = (text) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');

@@ -3,7 +3,7 @@ import ProfileIntro from "../../components/ProfileIntro.astro";
 import { relatedProfiles } from "../../lib/related-profiles.mjs";
 import Base from "../../layouts/Base.astro";
 import peopleData from "../../data/people.json";
-import { stories } from "../../data/collection";
+import { collectionArt, stories } from "../../data/collection";
 import LifeYears from "../../components/LifeYears.astro";
 import LifeStory from "../../components/LifeStory.astro";
 
@@ -140,10 +140,10 @@ const structuredData = {
       <a href={`/person/${answer.next}/`}>{answer.link} →</a>
     </header>}
     <LifeYears steps={p.trajectory} />
-    <a href={`/contribute/?task=edit&person=${encodeURIComponent(p.name)}&profile=${encodeURIComponent(personUrl)}`}>Propose a correction →</a>
   </article>}
   <nav class="life-links" aria-label="Read further">
     <a href={`/am-i-the-next/${p.person_id}/`}>What can you take from this life? →</a>
+    <a href={`/contribute/?task=edit&person=${encodeURIComponent(p.name)}&profile=${encodeURIComponent(personUrl)}`}>Propose a correction →</a>
   </nav>
   <details class="archive-record">
     <summary>Research notes and scores</summary>
@@ -154,7 +154,6 @@ const structuredData = {
       {featured && <>
         <p>{p.early_history_summary}</p>
         <LifeYears steps={p.trajectory} />
-        <a href={`/contribute/?task=edit&person=${encodeURIComponent(p.name)}&profile=${encodeURIComponent(personUrl)}`}>Propose a correction →</a>
       </>}
     </header>
     <aside class="person-reading-boundary">
@@ -192,11 +191,8 @@ const structuredData = {
         <p class="eyebrow">Where the conditions came from</p>
         <h2>Three sources, read side by side</h2>
         <p>
-          Each is placed on a &minus;1 to {CONDITION_FACTOR_MAX} scale from documented
-          evidence, and the three are never added together. A combined total would
-          rank {p.name}{" "}against other people. Held apart, they explain why this
-          path ran differently from another one&mdash;which is the only comparison
-          this project supports.
+          Scores run from &minus;1 to {CONDITION_FACTOR_MAX}. The three are never added together.
+          Each describes one part of {p.name}’s circumstances.
         </p>
       </div>
       <div class="condition-factor-grid">
@@ -262,7 +258,7 @@ const structuredData = {
     </section>
 
     <details class="research-detail">
-      <summary>Open the legacy 22-field research annotation</summary>
+      <summary>How the 22 scores break down</summary>
       <div class="research-detail-body">
 
     <div class="section-title">How this path compounded</div>
@@ -358,8 +354,6 @@ const structuredData = {
       {" "}starting advantage and {path.tierLeverageMean.toFixed(1)} / {SCORE_FAMILIES.leverage.max}
       {" "}leverage. Similar scores appear in other tiers, so these figures describe positioning—not a cause.
     </div>
-      </div>
-    </details>
 
     <div class="grid grid-3" style="margin-bottom:8px;">
       <div class="stat">
@@ -405,6 +399,9 @@ const structuredData = {
       ))}
     </div>
 
+      </div>
+    </details>
+
     <div class="grid grid-2" style="margin-top:24px;">
       <div class="card">
         <h3>Family context</h3>
@@ -435,17 +432,18 @@ const structuredData = {
   </details>
   <details class="archive-record">
     <summary>Sources ({p.source_urls.length})</summary>
-      <ul class="source-list" style="margin:0;padding-left:20px;font-size:14px;">
-        {p.source_urls.map((u) => <li><a href={u} target="_blank" rel="noopener">{u}</a></li>)}
-      </ul>
+      <ol class="source-list">
+        {p.source_urls.map((u) => <li><a href={u} target="_blank" rel="noopener"><strong>{u.split("/")[2]}</strong> ↗<span>{u}</span></a></li>)}
+      </ol>
   </details>
   {related.length > 0 && (
     <section class="story-list">
       <h2>Read another life</h2>
       {related.slice(0, 3).map((r) => (
         <a class="story-line" href={`/person/${r.person_id}/`}>
-          <div><strong>{r.name}</strong><small>{r.category}</small></div>
-          <span>{r.milestone_by_age_26}</span><i aria-hidden="true">→</i>
+          <img src={`/collection/${collectionArt(r)}.webp`} width="68" height="102" loading="lazy" alt="" />
+          <div><strong>{r.name}</strong><small>{r.category} · Age {r.age_at_milestone}</small></div>
+          <i aria-hidden="true">→</i>
         </a>
       ))}
     </section>

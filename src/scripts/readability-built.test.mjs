@@ -97,3 +97,17 @@ test('Paths home keeps each anonymous figure connected to its story and public s
     assert.match(story, /Next life/);
   }
 });
+
+test('the former Patti Tani essay and Markdown URLs lead to the canonical portrait', async () => {
+  const redirects = (await readFile(join(dist, '_redirects'), 'utf8')).split('\n');
+  const profile = routes.find(route => route.path === '/person/patti-tani/');
+  assert.ok(profile);
+  for (const path of ['/essays/patti-tani', '/essays/patti-tani/']) {
+    assert.ok(redirects.includes(`${path} ${profile.path} 301`));
+  }
+  for (const path of ['/essays/patti-tani.md', '/api/md/essays/patti-tani', '/api/md/essays/patti-tani/']) {
+    assert.ok(redirects.includes(`${path} ${new URL(profile.md).pathname} 301`));
+  }
+  assert.ok((await readFile(join(dist, 'llms.txt'), 'utf8')).includes(profile.md));
+  assert.ok((await readFile(join(dist, 'llms-full.txt'), 'utf8')).includes(profile.url));
+});
