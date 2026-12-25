@@ -60,9 +60,8 @@ const essays = Object.entries(import.meta.glob<import("astro").MarkdownInstance<
           <a class="post" href={`#${essay.slug}`}>
             {essay.illustration && <img src={`/collection/${essay.illustration}.webp`} width="640" height="640" alt="" loading="lazy" />}
             <div>
-              <small>{essay.author} · {essay.readingMinutes} min read</small>
               <h3>{essay.title}</h3>
-              <p>{essay.subtitle}</p>
+              <small>{essay.readingMinutes} min read</small>
             </div>
             <i aria-hidden="true">→</i>
           </a>
@@ -76,11 +75,12 @@ const essays = Object.entries(import.meta.glob<import("astro").MarkdownInstance<
         <a class="action" href="#the-survivor">Take the guided journey <i aria-hidden="true">→</i></a>
       </section>
     </main>
-    {essays.map(({ Content, slug, title, author, readingMinutes }) => (
+    {essays.map(({ Content, slug, title, subtitle, author, readingMinutes }) => (
       <article class="story essay" id={slug} tabindex="-1" aria-labelledby={`${slug}-title`}>
         <a class="back" href="#writing">← &nbsp; Writing</a>
         <small>{author} · {readingMinutes} min read</small>
         <h2 id={`${slug}-title`}>{title}</h2>
+        {subtitle && <p class="subtitle">{subtitle}</p>}
         <div class="prose"><Content /></div>
         <a class="action" href="#writing">Back to writing <i aria-hidden="true">↑</i></a>
       </article>

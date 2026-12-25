@@ -40,3 +40,11 @@
   .paths-end { grid-template-columns: 1fr 1fr; gap: 2rem 1rem; }
   .colophon { display: block; }
 }
+
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  body { cursor: url("/collection/pin.svg") 2 2, auto; }
+  :root body :is(a[href], button:enabled, summary, [role="button"], label[for]) {
+    cursor: url("/collection/pin-link.svg") 2 2, pointer;
+  }
+  :is(input, textarea, [contenteditable="true"], .prose) { cursor: auto; }
+}

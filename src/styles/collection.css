@@ -99,18 +99,19 @@ header nav a:hover, .back:hover { text-decoration: underline; text-underline-off
 .post:last-child { border-bottom: 1px solid #393531; }
 .post img { width: 100%; height: auto; mask-image: radial-gradient(black 54%, transparent 72%); }
 .post div { grid-column: 2; }
-.post p { color: #c4bcb1; max-width: 50ch; font-size: clamp(1rem,1.3vw,1.35rem); }
+.post h3 { font-size: clamp(1.65rem, 3.3vw, 3.75rem); line-height: 1.06; letter-spacing: -.035em; }
+.post small { margin-top: 1rem; }
 .post i { font-size: 2.5rem; }
 .essay:target { display: block; max-width: 48rem; margin: auto; padding: 3vh min(5vw,2rem) 12vh; }
-.essay h2 { margin: .25em 0 .8em; font-size: clamp(3rem,6vw,5rem); }
+.essay .subtitle { margin-bottom: 2.5rem; color: var(--paths-muted); font-size: clamp(1.1rem,1.5vw,1.3rem); }
+.essay h2 { margin: .25em 0 .4em; font-size: clamp(3rem,6vw,5rem); }
 .prose { font: 400 clamp(1.25rem,1.7vw,1.5rem)/1.55 var(--display); color: #e4dfd6; margin-bottom: 4rem; }
 .prose :is(p,ul,ol) { margin-bottom: 1em; }
 .prose strong { line-height: inherit; letter-spacing: normal; }
 .prose a { text-decoration: underline; text-underline-offset: .16em; }
 @media (max-width: 660px) {
-  .post { grid-template-columns: 1fr auto; padding: 1.5rem 0; }
-  .post img { width: 8rem; grid-column: 1 / -1; justify-self: center; }
-  .post div { grid-column: 1; }
+  .post { grid-template-columns: 22vw 1fr auto; padding: 2rem 0; }
+  .post h3 { font-size: clamp(1.35rem, 5.8vw, 1.8rem); }
   .post small { font-size: .68rem; }
   .post i { font-size: 1.65rem; }
 }
