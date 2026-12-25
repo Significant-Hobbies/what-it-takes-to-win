@@ -40,7 +40,7 @@ export const portraits = [
 ];
 
 // Standalone profiles have no inferred scores or outcome tiers.
-export const portraitEntries = portraits.map(({ id, name, field, opening, aliases }) => ({
-  person_id: id, name, category: field, milestone_by_age_26: opening,
+export const portraitEntries = portraits.map(({ id, name, field, opening, aliases, art }) => ({
+  person_id: id, name, art, category: field, milestone_by_age_26: opening,
   early_history_summary: aliases.join(" "),
 }));

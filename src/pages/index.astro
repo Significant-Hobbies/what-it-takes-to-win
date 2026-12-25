@@ -4,7 +4,9 @@ import { GalleryPage } from "@saas-maker/templates/gallery-page";
 import { baseProps } from "@saas-maker/templates/page";
 import { galleryContent } from "@saas-maker/templates/schema";
 import Collector from "../components/Collector.astro";
+import "../styles/guided-collection.css";
 import StudioFooter from "../components/StudioFooter.astro";
+import { turningPoints } from "../data/turning-points.mjs";
 import home from "../content/home.json";
 import Clarity from "../components/Clarity.astro";
 import SiteHeader from "../components/SiteHeader.astro";
@@ -39,6 +41,7 @@ const content = galleryContent.parse({
 
 <Base {...baseProps(content)}>
   <Fragment slot="head">
+    <style is:inline media="(prefers-reduced-motion: no-preference)">@view-transition { navigation: auto; }</style>
     <link rel="preload" as="image" href="/collection/stand.webp" media="(prefers-reduced-motion: no-preference)" fetchpriority="high" />
     <meta name="theme-color" content="#000000" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -71,12 +74,37 @@ const content = galleryContent.parse({
     </script>
   </Fragment>
   <Collector />
-  <div id="the-survivor" class="paths-home">
+  <div id="the-survivor" class="paths-home" data-turns={JSON.stringify(Object.fromEntries(turningPoints.map(point => [point.tag, point.id])))}>
     <SiteHeader />
     <GalleryPage content={content} header={false} footer={false} />
   </div>
   <StudioFooter />
 </Base>
+
+<script>
+  for (const section of document.querySelectorAll('#the-survivor [id^="life-"]')) {
+    const link = document.createElement("a");
+    link.href = `/person/${section.id.slice(5)}/`;
+    link.textContent = "Read the full life →";
+    section.querySelector("dl")?.after(link);
+  }
+  const turns = JSON.parse(document.querySelector<HTMLElement>("#the-survivor")!.dataset.turns!);
+  document.querySelectorAll("#the-sequence dt").forEach(title => {
+    const tag = title.nextElementSibling?.textContent;
+    if (!tag || !turns[tag]) return;
+    const link = document.createElement("a");
+    link.href = `/turning-points/${turns[tag]}/`;
+    link.textContent = title.textContent;
+    title.replaceChildren(link);
+  });
+  const essays = ["who-filled-the-kings-jug", "everyone-has-lost-their-marbles"];
+  document.querySelectorAll("#essays dt").forEach((title, index) => {
+    const link = document.createElement("a");
+    link.href = `/#${essays[index]}`;
+    link.textContent = title.textContent;
+    title.replaceChildren(link);
+  });
+</script>
 
 <style>
   .paths-home :global(#main) {

@@ -238,3 +238,32 @@ html:has(.collector) { background: #000; scroll-padding-top: 0; }
 @media (max-width: 420px) {
   .collector .intro p { font-size: min(5.4vw, 1.4rem); }
 }
+
+.collector {
+  .shelf-links, .shuffle:not([hidden]) { display: flex; align-items: center; gap: .6rem; }
+  .shelf-links { gap: clamp(14px, 3vw, 40px); }
+  .surprise, .shelf-controls .shuffle {
+    padding: 0; min-height: 44px; width: auto; color: var(--paths-ink);
+    border: none; background: none; font: inherit; cursor: pointer;
+  }
+  .shuffle { margin-right: 1rem; }
+  .shelf-controls .shuffle:enabled:hover, .surprise:hover { background: none; text-decoration: underline solid var(--thread) 2px; text-underline-offset: 6px; }
+  #shuffle-status { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .figure div:empty { display: none; }
+  .figure strong { overflow-wrap: anywhere; }
+
+  @media (max-width: 850px) {
+    .shelf-heading { flex-wrap: wrap; }
+    .shelf-controls { width: 100%; }
+    .shelf-controls output { margin-right: auto; }
+  }
+  @media (max-width: 480px) {
+    #collection h2 { font-size: min(14vw, 3.5rem); }
+    .shelf-links { font-size: min(3.7vw, .85rem); }
+    .shelf-controls { gap: .45rem; }
+    .shelf-controls button { width: 42px; height: 42px; }
+    .shuffle { margin: 0; font-size: .9rem; }
+    .shelf-controls output { font-size: .72rem; }
+    .figure strong { font-size: 1.22rem; }
+  }
+}

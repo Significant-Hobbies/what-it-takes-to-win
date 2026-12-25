@@ -1,3 +1,4 @@
+import { profileFigure } from "../lib/profile-figure.mjs";
 import { portraits } from "./portraits.mjs";
 import { featuredPaths } from "./documentary.mjs";
 import people from "./people.json";
@@ -95,3 +96,9 @@ export const stories = [
   }),
   ...archiveStories,
 ];
+
+const artwork = new Map(stories.map(story => [story.id, story.art]));
+
+export function collectionArt(person: { person_id: string; category: string; milestone_by_age_26: string; cohort_group: string }) {
+  return artwork.get(person.person_id) ?? `figures/${profileFigure(person)}`;
+}

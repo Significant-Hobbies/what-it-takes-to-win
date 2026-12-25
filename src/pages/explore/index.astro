@@ -98,6 +98,7 @@ const categories = [...new Set(people.map((p) => p.category).filter(Boolean))].s
       early_history_summary?: string;
       milestone_by_age_26?: string;
       name: string;
+      art: string;
       person_id: string;
       success_tier?: number;
     };
@@ -212,6 +213,7 @@ const categories = [...new Set(people.map((p) => p.category).filter(Boolean))].s
         const href = "/person/" + encodeURIComponent(p.person_id) + "/";
         return `
           <a class="story-line" href="${href}">
+            <img src="/collection/${escapeHtml(p.art)}.webp" width="88" height="132" loading="lazy" alt="" />
             <div><strong>${escapeHtml(p.name)}</strong><small>${escapeHtml(p.category || "")}${p.age_at_milestone == null ? "" : " · Age " + escapeHtml(p.age_at_milestone)}</small></div>
             <span>${escapeHtml(p.milestone_by_age_26 || p.early_history_summary || "")}</span>
             <i aria-hidden="true">→</i>
@@ -255,7 +257,7 @@ const categories = [...new Set(people.map((p) => p.category).filter(Boolean))].s
       }));
       render();
     }).catch(() => {
-      results.innerHTML = '<div class="explore-state explore-state-error" role="alert"><strong>The atlas could not load.</strong><span>Refresh the page to try again.</span></div>';
+      results.innerHTML = '<div class="explore-state explore-state-error" role="alert"><strong>The archive could not load.</strong><span>Refresh the page to try again.</span></div>';
     });
   </script>
 </Base>

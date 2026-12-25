@@ -1,16 +1,13 @@
 ---
-import { stories } from "../data/collection";
-import { profileFigure } from "../lib/profile-figure.mjs";
-
+import { collectionArt } from "../data/collection";
 import type { OutcomePerson } from "../lib/outcome-model";
 
 interface Props { person: OutcomePerson }
 const { person } = Astro.props;
-const portrait = stories.find(story => story.id === person.person_id);
-const art = portrait?.art ?? `figures/${profileFigure(person)}`;
+const art = collectionArt(person);
 ---
 <div class="profile-intro">
-  <img src={`/collection/${art}.webp`} width="340" height="512" alt="" />
+  <img style={`--portrait: portrait-${art.replace("/", "-")}`} src={`/collection/${art}.webp`} width="340" height="512" alt="" />
   <div><slot /></div>
 </div>
 <style>
