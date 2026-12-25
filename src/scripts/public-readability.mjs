@@ -1,3 +1,4 @@
+import { portraitEntries } from "../data/portraits.mjs";
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import home from '../content/home.json' with { type: 'json' };
@@ -36,7 +37,8 @@ export async function generatePublicReadability(options) {
       } else {
         const [group, id] = path.split('/').filter(Boolean);
         const props = group === 'turning-points' ? { point: turningPoints.find((row) => row.id === id) } : group === 'first-proof' && id ? { record: publishedFirstProofRecords.find((row) => row.id === id) } : {};
-        const file = id ? `src/pages/${group}/[id].astro` : `src/pages/${group}/index.astro`;
+        const standalone = group === 'person' && portraitEntries.some((entry) => entry.person_id === id);
+        const file = standalone ? 'src/pages/person/[...id].astro' : id ? `src/pages/${group}/[id].astro` : `src/pages/${group}/index.astro`;
         result = await renderer.render(file, path, props);
       }
       if (result.robots?.includes('noindex')) throw new Error(`Noindex route registered: ${path}`);
@@ -45,7 +47,7 @@ export async function generatePublicReadability(options) {
       const title = (result.title || identity.name).replaceAll('Look Sideways', identity.name);
       const description = result.description || defaultDescription;
       let body = result.body;
-      if (path === '/explore/') body += initialAtlas(people);
+      if (path === '/explore/') body += initialAtlas([...people, ...portraitEntries]);
       if (path === '/roi/') body += '\n\n' + roiGuide.slice(roiStart);
       body = `# ${title}\n\n> ${description}\n\nCanonical: ${canonical}\n\n${body}`;
       pages[path] = absoluteMarkdownLinks(body, canonical, { htmlPathsByMarkdown: aliases });
@@ -81,6 +83,5 @@ export async function generatePublicReadability(options) {
 
 function initialAtlas(people) {
   const rows = [...people].sort((a, b) => a.name.localeCompare(b.name)).slice(0, 48);
-  const factor = (value) => typeof value === 'number' ? value > 0 ? `+${value}` : String(value) : '—';
-  return '\n\n## Initial unfiltered atlas\n\n' + rows.map((person) => `### [${person.name}](/person/${encodeURIComponent(person.person_id)}/)\n\n${person.category || ''} · age ${person.age_at_milestone ?? '?'}\n\n${person.milestone_by_age_26 || ''}\n\nWhat they brought: ${factor(person.personal_endowment_score)}; what they were handed: ${factor(person.inherited_leverage_score)}; what surrounded them: ${factor(person.catalytic_ecosystem_score)}; outcome reach: ${person.success_tier === 1 ? 'Extreme public outlier' : person.success_tier === 2 ? 'Field-leading' : 'Professionally distinctive'}.\n`).join('\n') + `\nShowing the initial 48 of ${people.length} public profiles; the [catalog](/api/md/_catalog) lists every profile. Filters and worksheet inputs remain local browser state.\n`;
+  return '\n\n## Initial unfiltered atlas\n\n' + rows.map((person) => `### [${person.name}](/person/${encodeURIComponent(person.person_id)}/)\n\n${person.category || ''}\n\n${person.milestone_by_age_26 || ''}\n`).join('\n') + `\nShowing the initial 48 of ${people.length} public profiles; the [catalog](/api/md/_catalog) lists every profile. Filters and worksheet inputs remain local browser state.\n`;
 }

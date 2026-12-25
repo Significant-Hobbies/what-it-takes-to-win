@@ -1,0 +1,80 @@
+.paths-interior main {
+  .book-index, .biography, .moments { padding-block: clamp(30px,5vw,80px) 28px; }
+  .book-index h1, .biography h1, .moments h1 {
+    font: bold clamp(3.3rem,7vw,7rem)/.96 var(--display);
+    letter-spacing: -.055em;
+    margin: 0 0 30px;
+    max-width: 18ch;
+  }
+  .book-index #search {
+    display: block; width: 100%; border: 0; border-bottom: 1px solid var(--paths-muted);
+    background: transparent; padding: 16px 0; color: inherit; border-radius: 0;
+    font: 400 clamp(1.12rem,2vw,1.65rem)/1.3 var(--paths-sans);
+  }
+  .index-tools { display: flex; justify-content: space-between; align-items: center; min-height: 54px; }
+  .index-tools #count { margin: 0; }
+  .filter-reset:disabled { visibility: hidden; }
+  #active-filters { margin-left: 10px; color: var(--paths-muted); font-size: .85rem; }
+  .filter-options { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,205px),1fr)); gap: 16px; border: none; padding: 18px 0; min-width: 0; }
+  .filter-options select { width: 100%; min-width: 0; }
+  .story-line, .moment {
+    display: grid; gap: 8px; padding-block: 24px; border-top: 1px solid var(--paths-rule);
+    color: var(--paths-muted); text-decoration: none; font: 400 1rem/1.55 var(--paths-sans);
+  }
+  .story-line { grid-template-columns: 32% 1fr auto; gap: 28px; align-items: center; }
+  .story-line i { font-size: 24px; font-style: normal; }
+  .story-line strong, .moment strong, .life-years .year-title {
+    display: block; font: bold clamp(1.45rem,2vw,2rem)/1.1 var(--display);
+    letter-spacing: -.03em; color: var(--paths-ink);
+  }
+  .story-line:hover strong, .moment:hover strong { text-decoration: underline; text-underline-offset: .15em; text-decoration-color: #ad2a27; }
+  .biography, .life-links, .archive-record, .person-main .story-list { max-width: 850px; margin-inline: auto; }
+  .biography .eyebrow { margin: 50px 0 14px; }
+  .opening { font: 400 clamp(1.25rem,2vw,1.6rem)/1.5 var(--display); color: var(--paths-ink); max-width: 58ch; }
+  .life-years { list-style: none; padding: 0; margin-block: 48px; }
+  .life-years li { display: grid; grid-template-columns: 20% 1fr; gap: 16px; padding-block: 26px; border-top: 1px solid var(--paths-rule); }
+  .life-years li > span { font: 400 clamp(.93rem,1.4vw,1.15rem)/1.5 var(--paths-sans); color: var(--paths-muted); }
+  .story-line small { display: block; margin-top: 6px; font: 400 .86rem/1.4 var(--paths-sans); color: var(--paths-muted); }
+  .life-years p { margin: 10px 0 0; font: 400 1.1rem/1.6 var(--paths-sans); color: var(--paths-muted); }
+  .life-links { padding-block: 26px; font: bold 1.5rem/1.2 var(--display); }
+  .archive-record { border-top: 1px solid var(--paths-rule); margin-block: 0; padding: 0; }
+  .archive-record > summary { padding-block: 20px; cursor: pointer; }
+  .archive-record .source-list { overflow-wrap: anywhere; }
+  .story-list h2 { margin-top: 60px; }
+  .moments { display: grid; grid-template-columns: 42% 1fr; gap: 7%; }
+  .moments img { display: block; width: 90%; height: auto; }
+  .moment img { width: 100%; height: clamp(160px,20vw,280px); object-fit: contain; }
+  .moment p { margin: 0; }
+  #featured-essays { margin-top: 0; }
+  .essays-index:has(#featured-essays) .writing-list { display: grid; grid-template-columns: 1fr 1fr; gap: 5%; }
+  @media (max-width: 740px) {
+    .moments, .essays-index:has(#featured-essays) .writing-list { display: block; }
+    .moments img { display: none; }
+    .story-line { grid-template-columns: 1fr auto; gap: 10px; }
+    .story-line i { grid-area: 1/2; }
+    .story-line span { grid-column: 1/-1; }
+  }
+}
+.questions details { border-top: 1px solid var(--paths-rule); padding-block: 22px; }
+.questions summary { font: bold clamp(1.3rem,2vw,1.9rem)/1.1 var(--display); letter-spacing: -.02em; cursor: pointer; }
+.questions p { color: var(--paths-muted); line-height: 1.6; }
+.questions a { display: block; margin-top: 10px; }
+.paths-interior main .collected-life {
+  display: grid; grid-template-columns: 37% 1fr; gap: 7%; margin: 3vh auto; max-width: 1100px;
+  > img { position: sticky; top: 8vh; width: 100%; height: 80svh; object-fit: contain; }
+  .return { display: inline-block; margin-bottom: 7vh; }
+  h1 { margin: 12px 0 24px; font: bold clamp(3.2rem,6vw,6.5rem)/.97 var(--display); letter-spacing: -.055em; }
+  h1 span { color: #ad2a27; }
+  .life-timeline { margin: 5vh 0 0; list-style: none; padding: 0; }
+  li, blockquote { margin: 0; padding: 4vh 0; border-top: 1px solid var(--paths-rule); }
+  small { font: .8rem/1.4 monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--paths-muted); }
+  h2 { font: bold clamp(2rem,3vw,3.2rem)/1.06 var(--display); margin: .35em 0; }
+  li p { color: var(--paths-muted); font: 1.1rem/1.6 var(--paths-sans); }
+  blockquote { font: 1.65rem/1.3 var(--display); }
+  .life-links { display: flex; justify-content: space-between; font-size: 1.22rem; }
+  @media (max-width: 800px) {
+    display: block; position: relative;
+    > img { position: static; height: 36svh; margin: 42px 0 22px; }
+    .return { position: absolute; top: 0; left: 0; }
+  }
+}

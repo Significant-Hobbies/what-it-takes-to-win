@@ -23,7 +23,16 @@ header { position: absolute; z-index: 2; inset: 3.2vh var(--edge) auto; }
 .wordmark { font: italic 2.25rem/1 var(--display); letter-spacing: -.045em; }
 .cover { position: relative; display: flex; align-items: center; min-height: max(630px,100svh); overflow: hidden; }
 .sleeve { position: absolute; right: 0; width: min(59vw, 105svh); }
-.sleeve img {
+.sleeve video { position: absolute; inset: 0; opacity: 0; transition: opacity .45s; }
+.sleeve video.playing { opacity: 1; }
+.motion {
+  position: absolute; bottom: 4%; right: 6vw; width: 44px; height: 44px;
+  border: 1px solid #fff4; border-radius: 50%; background: #0009; cursor: pointer; color: inherit;
+}
+.motion::before { content: ""; display: block; margin: auto; width: 5px; height: 12px; border-inline: 2px solid; box-sizing: content-box; }
+.motion[aria-label="Play animation"]::before { width: 0; height: 0; border: 7px solid transparent; border-right: none; border-left: 10px solid; }
+@media (prefers-reduced-motion: reduce) { .sleeve video, .motion { display: none; } }
+.sleeve :is(img,video) {
   display: block;
   width: 100%;
   height: auto;
@@ -45,18 +54,9 @@ small { display: block; text-transform: uppercase; font: .76rem/1.4 "Courier New
 .figure div { color: #c4bcb1; margin: 1em 0 .45em; max-width: 27ch; }
 .figure i { display: inline-block; }
 #about { display: grid; align-content: center; justify-content: center; gap: 4vh; }
-#about p, .opening, blockquote { max-width: 36ch; font: 400 clamp(1.6rem,2.5vw,3rem)/1.2 var(--display); letter-spacing: -.02em; }
+#about p { max-width: 36ch; font: 400 clamp(1.6rem,2.5vw,3rem)/1.2 var(--display); letter-spacing: -.02em; }
 .story, &:has(.story:target) main { display: none; }
-.story:target { display: grid; grid-template-columns: 41% 1fr; padding: 0 var(--edge); gap: var(--edge); }
-.portrait { position: sticky; top: 0; height: 100svh; display: grid; place-items: center; }
-.portrait img { width: 100%; height: 80svh; object-fit: contain; mask-image: radial-gradient(ellipse 51% 76%, black 74%, transparent); }
-.narrative { padding: 4vh 0 12vh; max-width: 40rem; }
 .back { margin-bottom: 10vh; }
-.narrative h2, h3 { margin: .26em 0; }
-.narrative section, blockquote { margin: 7vh 0; border-top: 1px solid #393531; padding-top: 4vh; }
-h3 { font-size: clamp(2rem,3vw,4rem); line-height: 1.03; }
-.narrative section p, .links { color: #d1c9bf; font-size: 1.15rem; line-height: 1.6; }
-.links { display: grid; text-decoration: underline; text-underline-offset: .25em; gap: 1em; margin-bottom: 3rem; font-size: 1rem; }
 @media (max-width: 960px) {
 
   .figure img { height: 32svh; }
@@ -72,14 +72,11 @@ h3 { font-size: clamp(2rem,3vw,4rem); line-height: 1.03; }
   .figure img { height: 26svh; }
   .figure small { font-size: .68rem; min-height: calc(2vh + 3em); }
   .figure div { font-size: .94rem; }
-  .story:target { display: block; position: relative; }
-  .portrait { position: static; height: auto; padding: 10svh 0 0; }
-  .portrait img { height: 40svh; }
-  .narrative .back { position: absolute; top: 2svh; left: var(--edge); }
+
 }
 @media (prefers-reduced-motion: no-preference) {
 
-  .story:target .narrative { animation: appear .6s ease-out; }
+
   @supports (animation-timeline: view()) {
     .sleeve { animation: descend linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
   }

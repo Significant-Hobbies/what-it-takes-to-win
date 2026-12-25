@@ -1,0 +1,18 @@
+---
+import Base from "../../layouts/Base.astro";
+import LifeStory from "../../components/LifeStory.astro";
+import { portraits } from "../../data/portraits.mjs";
+
+export function getStaticPaths() {
+  return portraits.map(({ id }) => ({ params: { id } }));
+}
+
+const person = portraits.find(item => item.id === Astro.params.id)!;
+const structuredData = {
+  "@context": "https://schema.org", "@type": "Person",
+  name: person.name, description: person.opening,
+};
+---
+<Base title={`${person.name} — Paths`} description={person.opening} structuredData={structuredData} mainClass="person-main">
+  <LifeStory person={person} />
+</Base>

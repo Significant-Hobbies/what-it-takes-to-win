@@ -1,16 +1,36 @@
 ---
-import type { featuredPaths } from "../data/documentary.mjs";
-interface Props { person: typeof featuredPaths[number] }
+import { stories } from "../data/collection";
+
+interface Props { person: typeof stories[number] }
 const { person } = Astro.props;
+const next = stories[(stories.findIndex(item => item.id === person.id) + 1) % stories.length];
 ---
-<div class="life-story" data-life-story>
-  <ol class="life-timeline" aria-label={`${person.name}'s chronology`}>
-    {person.steps.map(step => (
-      <li>
-        <p class="life-date">{step.when}</p>
-        <p class="life-fact">{step.text}{" "}<a class="life-source" href={step.source ?? person.source} target="_blank" rel="noopener noreferrer" aria-label={`Source for ${person.name}: ${step.title} (opens in a new tab)`}>Source</a></p>
-      </li>
-    ))}
-  </ol>
-  <p class="doc-boundary">{person.boundary}</p>
-</div>
+<article class="collected-life" data-life-story>
+  <img src={`/collection/${person.art}.webp`} alt="" width="654" height="980" />
+  <div>
+    <a class="return" href="/#collection">← Collection</a>
+    <p class="eyebrow">{person.field}</p>
+    <h1>{person.name}<span>.</span></h1>
+    <p class="opening">{person.opening}</p>
+    <ol class="life-timeline">
+      {person.steps.map(step => (
+        <li>
+          <small>{step.when}</small>
+          <h2>{step.title}</h2>
+          <p>{step.text}{" "}{'source' in step && typeof step.source === "string" && <a href={step.source}>Source ↗</a>}</p>
+        </li>
+      ))}
+    </ol>
+    <blockquote>{person.reflection}</blockquote>
+    <details class="archive-record">
+      <summary>Story sources</summary>
+      <p><a href={person.source}>{person.sourceLabel} ↗</a></p>
+      {"sources" in person && Array.isArray(person.sources) && person.sources.map(([label, url]) => <p><a href={url}>{label} ↗</a></p>)}
+      {"boundary" in person && <p>{person.boundary}</p>}
+    </details>
+    <nav class="life-links" aria-label="Continue reading">
+      <a href="/explore/">Explore the archive</a>
+      <a href={`/person/${next.id}/`}>Next life →</a>
+    </nav>
+  </div>
+</article>

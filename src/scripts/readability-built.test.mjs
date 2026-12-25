@@ -81,18 +81,19 @@ test('authored worksheet and interpretation constraints survive full source rend
 
 test('Paths home keeps each anonymous figure connected to its story and public source', async () => {
   const html = await readFile(join(dist, 'index.html'), 'utf8');
-  const figures = [...html.matchAll(/<a class="figure" href="#([^"]+)">([\s\S]*?)<\/a>/g)];
+  const figures = [...html.matchAll(/<a class="figure" href="(\/person\/[^"]+\/)">([\s\S]*?)<\/a>/g)];
   assert.ok(figures.length >= 10);
-  assert.equal(new Set(figures.map(([, key]) => key)).size, figures.length);
-  for (const [, key, card] of figures) {
-    await access(join(dist, 'collection', key + '.webp'));
-    const story = html.split('class="story" id="' + key + '"')[1]?.split('</article>')[0];
-    assert.ok(story, key);
-    const name = story.match(/<h2[^>]*>([^<]+)/)?.[1];
-    assert.ok(name && !card.includes(name), key);
+  assert.equal(new Set(figures.map(([, path]) => path)).size, figures.length);
+  for (const [, path, card] of figures) {
+    const art = card.match(/src="(\/collection\/[^"]+.webp)"/)?.[1];
+    assert.ok(art);
+    await access(join(dist, art));
+    const profile = await readFile(join(dist, path, 'index.html'), 'utf8');
+    const story = profile.split('data-life-story')[1]?.split('</article>')[0];
+    assert.ok(story?.includes(art), path);
+    const name = story.match(/<h1[^>]*>([^<]+)/)?.[1];
+    assert.ok(name && !card.includes(name), path);
     assert.match(story, /href="https:\/\//);
-    const path = story.match(/href="(\/(?:person|essays)\/[^"]+\/)"/)?.[1];
-    assert.ok(path);
-    await access(join(dist, path, 'index.html'));
+    assert.match(story, /Next life/);
   }
 });

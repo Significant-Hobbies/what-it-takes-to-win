@@ -158,16 +158,37 @@ const overlapChartData = {
   title="Evidence Room — Look Sideways"
   description="Evidence for why comparison breaks: what people brought, what they were handed, what surrounded them, perseverance, luck, and divergent outcomes."
 >
-  <section class="hero insight-hero">
-    <p class="eyebrow">The evidence room</p>
-    <h1>Keep asking the same three questions.</h1>
-    <p class="lede">
-      What did they bring? What were they handed? What surrounded them? Then inspect the repeated
-      work, sequence, and unchosen openings. Evidence can explain a path without turning it into your forecast.
-    </p>
-    <div class="hero-actions">
-      <a class="btn-link btn-link-primary" href="#broader-success">See the broader success band</a>
-      <a class="btn-link" href="/explore/">Study individual paths</a>
+  <section class="moments" aria-labelledby="clarity-check-heading" data-clarity-contract="comprehension-check">
+    <header>
+      <p class="eyebrow">Evidence</p>
+      <h1 id="clarity-check-heading">What can a life tell you?</h1>
+      <img src="/collection/archive.webp" alt="" width="980" height="980" />
+    </header>
+    <div class="questions">
+      <details>
+        <summary>Why is direct comparison incomplete?</summary>
+        <p>Getting a computer at thirteen is one thing. Getting it at a school where you meet your future cofounder is another. <a href="#comparison-breaks-heading">See what a comparison misses →</a></p>
+      </details>
+      <details>
+        <summary>Can I test a specific comparison?</summary>
+        <p>Start with one moment. Which parts could you practise, and which depended on who happened to be there? <a href="/compare/">Choose a moment →</a></p>
+      </details>
+      <details>
+        <summary>Where does luck fit?</summary>
+        <p>A chance meeting can change how years of practice pay off. We can describe the meeting. We can’t count every time it never happened. <a href="#luck-heading">Read about luck →</a></p>
+      </details>
+      <details>
+        <summary>Where did the visible advantages come from?</summary>
+        <p>Look at what a person brought, what others handed them and what was available nearby. <a href="#minute-answer-heading">Explore the three sources →</a></p>
+      </details>
+      <details>
+        <summary>Why do superficially similar profiles diverge?</summary>
+        <p>Two people can have the same resources at different times. A scholarship before a deadline can do something the same money a year later cannot. <a href="#counterexamples-heading">Read paired stories →</a></p>
+      </details>
+      <details>
+        <summary>What percentile is this person—and how many people were far from them?</summary>
+        <p>These {people.length.toLocaleString()} paths only include people who reached a milestone. We don’t know how many others tried, so we can’t calculate a population percentile. <a href="#distribution-heading">See who gets counted →</a></p>
+      </details>
     </div>
   </section>
 
@@ -990,40 +1011,6 @@ const overlapChartData = {
         <li>Whether a person’s undocumented advantage was genuinely absent.</li>
       </ul>
     </article>
-  </section>
-
-  <section aria-labelledby="clarity-check-heading" data-clarity-contract="comprehension-check">
-    <div class="section-heading">
-      <p class="eyebrow">Check your interpretation</p>
-      <h2 id="clarity-check-heading">Six questions the project must answer clearly</h2>
-      <p>If these answers are not obvious, the product has failed its clarity contract.</p>
-    </div>
-    <div class="clarity-questions">
-      <details>
-        <summary>Why is direct comparison incomplete?</summary>
-        <p>Totals hide composition, provenance, sequence, and luck. Even a close person-specific match is only surface resemblance—not the probability of reproducing someone’s outcome.</p>
-      </details>
-      <details>
-        <summary>Can I test a specific comparison?</summary>
-        <p>Yes. Every published profile can be read through the same three sources, documented perseverance, sequence, and luck. The exercise dismantles the identity comparison instead of producing a resemblance score.</p>
-      </details>
-      <details>
-        <summary>Where does luck fit?</summary>
-        <p>Across every stage. Structural luck, encounters, events, and outcome variance can redirect the path. Luck remains explicit but unscored because the dataset has no failed control group and cannot recover counterfactuals.</p>
-      </details>
-      <details>
-        <summary>Where did the visible advantages come from?</summary>
-        <p>Every profile starts with the same three layers: what the person brought, what they were handed, and what surrounded them. Detailed capability provenance remains available as secondary research evidence.</p>
-      </details>
-      <details>
-        <summary>Why do superficially similar profiles diverge?</summary>
-        <p>They can share totals but differ in which ingredients compose them, how those ingredients arose, the order of events, and unobserved luck. The counterexample pairs above make that divergence concrete.</p>
-      </details>
-      <details>
-        <summary>What percentile is this person—and how many people were far from them?</summary>
-        <p>Each person page shows a qualitative reach band inside this {people.length.toLocaleString()}-path archive. It does not claim a population percentile or estimate how many similar people failed, because the relevant field denominator and failed control group are absent.</p>
-      </details>
-    </div>
   </section>
 
   <script is:inline defer src="/comprehension-events.js"></script>

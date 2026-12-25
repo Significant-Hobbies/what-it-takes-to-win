@@ -1,3 +1,5 @@
+import { portraits } from "./portraits.mjs";
+import { featuredPaths } from "./documentary.mjs";
 import people from "./people.json";
 
 const selections = [
@@ -69,12 +71,27 @@ const selections = [
   },
 ];
 
-export const archiveStories = selections.map(({ stages, ...story }) => {
+const archiveStories = selections.map(({ stages, ...story }) => {
   const record = people.find(person => person.person_id === story.id);
   if (!record) throw new Error(`Missing archive profile: ${story.id}`);
   return {
-    ...story, name: record.name, href: `/person/${story.id}/`,
+    ...story, name: record.name,
     source: record.primary_source_url, sourceLabel: "Biographical reference",
     steps: stages.map(([when, title, text]) => ({ when, title, text })),
   };
 });
+
+const figures = [
+  { id: "serena-williams", art: "tennis", hook: "A champion at seventeen.", question: "How many years fit inside a teenage win?" },
+  { id: "bonnie-tyler", art: "singer", hook: "A scout walked into a club.", question: "Who else was singing that night?" },
+  { id: "bill-gates", art: "computing", hook: "A computer at thirteen.", question: "Who paid for those first hours?" },
+];
+export const stories = [
+  ...portraits,
+  ...figures.map(figure => {
+    const path = featuredPaths.find(item => item.id === figure.id);
+    if (!path) throw new Error(`Missing featured path: ${figure.id}`);
+    return { ...path, ...figure };
+  }),
+  ...archiveStories,
+];
