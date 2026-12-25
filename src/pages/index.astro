@@ -17,7 +17,7 @@ const structuredData = {
   {"@type":"WebApplication", "@id":"https://paths.significanthobbies.com/#app", name:identity.name, alternateName:["paths.significanthobbies.com","Look Sideways"], url:"https://paths.significanthobbies.com/", applicationCategory:"EducationalApplication", isAccessibleForFree:true, publisher:{"@type":"Organization","@id":"https://significanthobbies.com/#org","name":"Significant Hobbies","url":"https://significanthobbies.com"}},
   {"@type":"Dataset", "@id":"https://paths.significanthobbies.com/#dataset", name:"Paths documented lives", description:`${people.length.toLocaleString()} documented paths with explicit source and interpretation boundaries.`, url:"https://paths.significanthobbies.com/explore/"},
   {"@type": "Article",
-  headline: "Same age. Different starting lines.",
+  headline: home.hero.title.replaceAll("*", ""),
   description: "A guided research exhibit about conditions, work, chance and the limits of comparison.",
   url: "https://paths.significanthobbies.com/",
   isPartOf: { "@id": "https://paths.significanthobbies.com/#website" }
@@ -120,9 +120,4 @@ const content = galleryContent.parse({
     font: 400 0.9375rem/1.5 var(--paths-sans);
   }
 
-  @media (min-width: 48rem) {
-    .paths-home :global(#main > section:first-child) {
-      min-height: clamp(30rem, 65vh, 45rem);
-    }
-  }
 </style>

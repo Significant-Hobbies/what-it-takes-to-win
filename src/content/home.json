@@ -40,22 +40,19 @@
   "frame": "none",
   "nav": [],
   "hero": {
-    "eyebrow": "For anyone who has ever felt behind",
-    "title": "same age. different *starting lines.*",
-    "lede": "Paths explores the work, advantages and accidents behind a life. The parts a comparison leaves out.",
+    "title": "Who filled *the jug?*",
+    "lede": "A king and a peasant both water the flowers. You arrive just in time to see them pour.",
     "primary": {
       "label": "see what came before",
       "href": "#the-start"
     },
-    "image": "/collection/jug.webp",
-    "note": "The jug was full before the king picked it up."
+    "image": "/collection/jug.webp"
   },
   "sections": [
     {
       "kind": "statement",
       "id": "the-start",
       "title": "the task is the same. *the starting line isn’t.*",
-      "lede": "A king and a peasant both water the flowers. Only one arrives with the jug already filled.",
       "rows": [
         {
           "title": "the king",

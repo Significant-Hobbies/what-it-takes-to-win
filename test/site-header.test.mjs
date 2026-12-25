@@ -7,7 +7,7 @@ const layout = readFileSync(new URL("../src/layouts/Base.astro", import.meta.url
 const home = readFileSync(new URL("../src/pages/index.astro", import.meta.url), "utf8");
 
 test("shared masthead retains native navigation and the Paths wordmark", () => {
-  assert.match(header, /aria-label="Paths home">Paths<\/a>/);
+  assert.match(header, /aria-label="Paths home"><PathsLogo \/><\/a>/);
   assert.match(header, /aria-label="Primary navigation"/);
   assert.match(header, /aria-current=\{current\(link\)\}/);
   assert.match(layout, /<SiteHeader \/>/);

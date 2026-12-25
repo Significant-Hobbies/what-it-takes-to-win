@@ -1,4 +1,5 @@
 ---
+import PathsLogo from "./PathsLogo.astro";
 import "../styles/paths-identity.css";
 
 const links = [
@@ -15,7 +16,7 @@ const current = ({ href, related }: (typeof links)[number]) => {
 ---
 <header class="paths-masthead">
   <div class="paths-masthead-inner">
-    <a class="paths-wordmark" href="/" aria-label="Paths home">Paths</a>
+    <a class="paths-wordmark" href="/" aria-label="Paths home"><PathsLogo /></a>
     <nav class="paths-navigation" aria-label="Primary navigation">
       {links.map(link => <a href={link.href} aria-current={current(link)}>{link.label}</a>)}
     </nav>
@@ -40,8 +41,6 @@ const current = ({ href, related }: (typeof links)[number]) => {
   }
   .paths-wordmark {
     color: var(--paths-ink);
-    font: italic 36px/1 var(--display);
-    letter-spacing: -.035em;
     text-decoration: none;
     min-height: 48px;
     display: inline-flex;
@@ -61,7 +60,6 @@ const current = ({ href, related }: (typeof links)[number]) => {
     text-decoration-thickness: 1px;
   }
   .paths-navigation a[aria-current], .paths-navigation a:hover { color: var(--paths-ink); text-decoration-line: underline; text-decoration-color: var(--thread); text-decoration-thickness: 2px; }
-  .paths-wordmark:hover { color: var(--paths-muted); text-decoration: none; }
   .paths-masthead a:focus-visible { outline: 2px solid var(--paths-ink); outline-offset: 5px; border-radius: 2px; }
   @media (max-width: 1000px) {
     .paths-masthead-inner { padding-inline: 32px; min-height: 88px; }
@@ -69,7 +67,6 @@ const current = ({ href, related }: (typeof links)[number]) => {
   }
   @media (max-width: 680px) {
     .paths-masthead-inner { min-height: 80px; padding: 12px 22px; gap: 16px; }
-    .paths-wordmark { font-size: 34px; }
     .paths-navigation { gap: 10px; }
     .paths-navigation a { min-width: 44px; justify-content: center; font-size: 13px; text-underline-offset: 6px; }
   }

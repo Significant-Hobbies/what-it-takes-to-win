@@ -20,7 +20,7 @@ i { font: 400 1.8em/1 Arial, sans-serif; transition: transform .3s; }
 a:hover i { transform: translateX(6px); }
 header, .bar { display: flex; align-items: center; justify-content: space-between; }
 header { position: absolute; z-index: 2; inset: 3.2vh var(--edge) auto; }
-.wordmark { font: italic 2.25rem/1 var(--display); letter-spacing: -.045em; }
+.wordmark { display: inline-flex; align-items: center; min-height: 44px; }
 .cover { position: relative; display: flex; align-items: center; min-height: max(630px,100svh); overflow: hidden; }
 .sleeve { position: absolute; right: 0; width: min(59vw, 105svh); }
 .sleeve video { position: absolute; inset: 0; opacity: 0; transition: opacity .45s; }
@@ -63,7 +63,6 @@ small { display: block; text-transform: uppercase; font: .76rem/1.4 "Courier New
 }
 @media (max-aspect-ratio: 9/10), (max-width: 660px) {
   header { top: 1.5vh; }
-  .wordmark { font-size: 1.9rem; }
   .cover { flex-direction: column; align-items: stretch; justify-content: center; padding-top: 7svh; }
   .sleeve { position: relative; align-self: flex-end; width: min(100vw, 47svh); }
   .intro { margin: 0 0 4svh var(--edge); }
@@ -161,13 +160,55 @@ html:has(.collector) { background: #000; scroll-padding-top: 0; }
 .paths-home #main :is(h1,h2) { font-size: clamp(2.7rem,6vw,5.8rem); }
 .paths-home #main :is(h1,h2) em { color: var(--paths-ink); font: italic 400 1em/1 var(--display); }
 .paths-home #main > section { padding-block: clamp(3rem,7vw,6rem); border-top: 1px solid var(--paths-rule); }
-.paths-home #main > section:first-child { padding-block: 0; }
-.paths-home #main > section:first-child .motion-parallax { background-position: right center; background-size: contain; background-repeat: no-repeat; }
-.paths-home #main > section:first-child > div:nth-child(2) { background: linear-gradient(90deg, #000 30%, transparent 80%); }
-.paths-home #main > section:first-child .motion-stagger { align-self: center; }
-.paths-home #main > section:first-child a { border-radius: 0; color: var(--paths-ink); background: var(--thread); font: 500 1rem var(--paths-sans); }
-@media(max-width: 760px) {
-  .paths-home #main > section:first-child > div:nth-child(2) { background: #000b; }
+/* The journey opens with a still life beside the story. */
+.paths-home #main > section:first-child {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  width: min(100%, 1264px);
+  margin-inline: auto;
+  padding: 3rem 56px;
+  min-height: calc(100svh - 104px);
+  border: none;
+  > div:first-child {
+    position: static; grid-area: 1 / 2;
+    width: 100%; height: min(68svh, 38rem); z-index: auto;
+  }
+  .motion-parallax { background-position: center; background-size: contain; background-repeat: no-repeat; }
+  > div:nth-child(2) { display: none; }
+  > div:last-child {
+    display: block; grid-area: 1 / 1;
+    min-height: 0; padding: 0;
+  }
+  h1 {
+    color: var(--paths-ink);
+    font: bold clamp(3.8rem, 7.7vw, 7.5rem)/.93 var(--display);
+    letter-spacing: -.055em; margin: 0; text-transform: none;
+  }
+  h1 em { display: block; text-transform: none; }
+  .motion-stagger > p {
+    color: var(--paths-muted); max-width: 34ch;
+    font: 400 clamp(1.15rem, 1.5vw, 1.45rem)/1.5 var(--paths-sans);
+    margin-top: 1.65rem;
+  }
+  a {
+    padding: 0; background: transparent; color: var(--paths-ink);
+    font: 400 1.2rem var(--paths-sans); text-transform: none;
+  }
+  a::after { content: "↓"; color: var(--thread); font-size: 1.65rem; margin-left: .5rem; }
+  a:hover { text-decoration: underline; text-underline-offset: .3em; }
+  @media (max-width: 1000px) {
+    padding-inline: 32px; min-height: calc(100svh - 88px);
+  }
+  @media (max-width: 680px), (max-aspect-ratio: 4/5) {
+    grid-template-columns: 1fr; align-content: center; gap: 1.5rem;
+    padding: 1.5rem 22px 2.5rem; min-height: calc(100svh - 80px);
+    > div:first-child { grid-area: 1 / 1; height: min(34svh, 72vw); }
+    > div:last-child { grid-area: 2 / 1; max-width: 29rem; }
+    h1 { font-size: clamp(3.2rem, 14vw, 5.4rem); }
+    .motion-stagger > p { margin-top: 1.2rem; }
+    .motion-stagger > div { margin-top: 1rem; }
+  }
 }
 .paths-home #main #the-boundary {
   padding: clamp(4rem, 7vw, 7rem) 0 0;

@@ -1,4 +1,5 @@
 ---
+import PathsLogo from "./PathsLogo.astro";
 import { renderStudioFooterHtml } from "@saas-maker/ui/footer-html";
 import footerCss from "@saas-maker/ui/footer.css?url";
 const footerScript = "/studio-footer/14712fdf/footer.js";
@@ -21,7 +22,7 @@ const footer = renderStudioFooterHtml({
 <link rel="stylesheet" href={footerCss} />
 <style is:inline set:html={`studio-footer[data-theme][data-mode] footer[data-fleet-footer][data-fleet-footer]{${tokens}}studio-footer .grid,studio-footer .grid > *,studio-footer :is(input,textarea){background:revert-layer}`}></style>
 <footer class="paths-end">
-  <a class="signature" href="/">Paths<span>.</span></a>
+  <a class="signature" href="/" aria-label="Paths home"><PathsLogo /></a>
   <nav aria-label="Browse Paths">
     <a href="/#collection">Collection</a>
     <a href="/#writing">Writing</a>
