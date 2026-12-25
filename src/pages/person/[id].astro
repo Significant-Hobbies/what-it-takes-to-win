@@ -1,4 +1,5 @@
 ---
+import ProfileIntro from "../../components/ProfileIntro.astro";
 import { relatedProfiles } from "../../lib/related-profiles.mjs";
 import Base from "../../layouts/Base.astro";
 import peopleData from "../../data/people.json";
@@ -125,9 +126,11 @@ const structuredData = {
   {featured && <LifeStory person={featured} />}
   {!featured && <article class="biography">
     <a href="/explore/">← All lives</a>
-    <p class="eyebrow">{p.category}</p>
-    <h1>{p.name}</h1>
-    <p class="opening">{p.early_history_summary || description}</p>
+    <ProfileIntro person={p}>
+      <p class="eyebrow">{p.category}</p>
+      <h1>{p.name}</h1>
+      <p class="opening">{p.early_history_summary || description}</p>
+    </ProfileIntro>
     {answer && <header class="person-profile-header">
       <h2>{answer.question}</h2>
       <p>{description}</p>

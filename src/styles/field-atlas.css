@@ -446,7 +446,7 @@ textarea::placeholder { color: #aaa197; opacity: 1; }
 .path-force-grid strong { font-family: var(--serif); font-size: 20px; font-weight: 500; line-height: 1.25; }
 .path-force-grid p { margin: 0; color: var(--text-dim); font-size: 12px; line-height: 1.55; }
 
-.research-detail { margin: 54px 0 8px; border-block: 1px solid var(--survey-ink); }
+.research-detail { margin: 32px 0 8px; }
 .research-detail > summary { min-height: 52px; padding: 16px 0; color: var(--route-blue); cursor: pointer; font-size: 13px; font-weight: 750; }
 .research-detail-body { padding: 10px 0 40px; }
 

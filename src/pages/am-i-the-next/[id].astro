@@ -1,4 +1,5 @@
 ---
+import ProfileIntro from "../../components/ProfileIntro.astro";
 import LifeYears from "../../components/LifeYears.astro";
 import Base from "../../layouts/Base.astro";
 import peopleData from "../../data/people.json";
@@ -51,9 +52,11 @@ const structuredData = {
 >
   <article class="biography">
     <a href="/compare/">← Choose another moment</a>
-    <p class="eyebrow">Age {person.age_at_milestone} · {reachBand.label}</p>
-    <h1>{person.name}</h1>
-    <p class="opening">{person.milestone_by_age_26}</p>
+    <ProfileIntro person={person}>
+      <p class="eyebrow">Age {person.age_at_milestone} · {reachBand.label}</p>
+      <h1>{person.name}</h1>
+      <p class="opening">{person.milestone_by_age_26}</p>
+    </ProfileIntro>
     <LifeYears steps={firstTrajectorySteps} />
     <section data-clarity-contract="comparison-redundancy">
       <h2>Which part could you repeat?</h2>

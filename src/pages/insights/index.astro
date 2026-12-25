@@ -627,31 +627,23 @@ const overlapChartData = {
 
   <section aria-labelledby="tiers-heading" data-clarity-contract="tier-definitions">
     <div class="section-heading">
-      <p class="eyebrow">The outcome ladder</p>
-      <h2 id="tiers-heading">What the tiers actually mean</h2>
-      <p>
-        The early milestone determines who enters this dataset; the tier separately summarizes
-        documented career recognition through the data cutoff. It is an editorial band, not a
-        calculation from advantage or leverage scores.
-      </p>
+      <h2 id="tiers-heading">How far did their work reach?</h2>
+      <p>An early milestone earns a place in the archive. Editors assign tiers separately, using documented career recognition up to the data cutoff. Advantage scores play no part.</p>
     </div>
     <div class="tier-grid">
       {summary.tiers.map((tier) => (
         <article id={`tier-${tier.tier}`} class={`tier-card tier-${tier.tier}`}>
-          <div class="tier-card-top">
-            <span class="tier-badge">T{tier.tier}</span>
-            <span class="tier-count">{tier.count.toLocaleString()} people · {tier.share.toFixed(1)}%</span>
-          </div>
+          <span class="tier-badge">T{tier.tier}</span>
           <h3>{tier.name}</h3>
-          <strong>{tier.short}</strong>
-          <p>{tier.description}</p>
+          <span class="tier-count">{tier.count.toLocaleString()} people · {tier.share.toFixed(1)}%</span>
+          <p>{tier.short}</p>
         </article>
       ))}
     </div>
   </section>
 
   <details class="research-detail">
-    <summary>Open the legacy score-overlap analysis</summary>
+    <summary>How scores overlap across tiers</summary>
   <section aria-labelledby="gradient-heading" data-clarity-contract="gradient-and-overlap">
     <div class="section-heading">
       <p class="eyebrow">What the dataset observes</p>
@@ -992,24 +984,14 @@ const overlapChartData = {
   </section>
   </details>
 
-  <section class="grid grid-2 interpretation-grid" aria-label="Interpretation boundaries">
-    <article class="card">
-      <h3>What this supports</h3>
-      <ul class="clean-list">
-        <li>Seeing which conditions repeatedly accompany early breakthroughs.</li>
-        <li>Separating what a person brought, what they were handed, and what surrounded them.</li>
-        <li>Seeing how perseverance, sequence, and luck redirect superficially similar paths.</li>
-        <li>Finding mechanisms worth investigating without turning a person into a template.</li>
-      </ul>
+  <section class="evidence-limits" aria-label="Interpretation boundaries">
+    <article>
+      <h3>What we can see</h3>
+      <p>We can trace the work, help and chance encounters behind a breakthrough, then look for patterns across lives.</p>
     </article>
-    <article class="card">
-      <h3>What this cannot establish</h3>
-      <ul class="clean-list">
-        <li>That a score caused a person’s success.</li>
-        <li>That someone with the same profile will reach the same outcome.</li>
-        <li>How often similarly advantaged people failed—the dataset has no control group.</li>
-        <li>Whether a person’s undocumented advantage was genuinely absent.</li>
-      </ul>
+    <article>
+      <h3>What stays out of sight</h3>
+      <p>We lack a comparison group of people who had similar starts and missed the milestone. Scores alone can’t explain a result or predict yours. Some advantages go unrecorded.</p>
     </article>
   </section>
 

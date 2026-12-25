@@ -1,0 +1,29 @@
+---
+import { stories } from "../data/collection";
+import { profileFigure } from "../lib/profile-figure.mjs";
+
+import type { OutcomePerson } from "../lib/outcome-model";
+
+interface Props { person: OutcomePerson }
+const { person } = Astro.props;
+const portrait = stories.find(story => story.id === person.person_id);
+const art = portrait?.art ?? `figures/${profileFigure(person)}`;
+---
+<div class="profile-intro">
+  <img src={`/collection/${art}.webp`} width="340" height="512" alt="" />
+  <div><slot /></div>
+</div>
+<style>
+  .profile-intro {
+    display: grid;
+    grid-template-columns: 29% minmax(0, 1fr);
+    align-items: center;
+    gap: 6%;
+    overflow-wrap: anywhere;
+  }
+  img { width: 100%; height: auto; object-fit: contain; }
+  @media (max-width: 650px) {
+    .profile-intro { grid-template-columns: 100%; gap: 18px; }
+    img { height: 28svh; }
+  }
+</style>

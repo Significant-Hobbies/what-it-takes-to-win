@@ -1,4 +1,5 @@
 ---
+import "../styles/portrait-transition.css";
 import PathsLogo from "./PathsLogo.astro";
 import { stories } from "../data/collection";
 import "../styles/collection.css";
@@ -22,8 +23,12 @@ const essays = Object.entries(import.meta.glob<import("astro").MarkdownInstance<
     <main id="top">
       <section class="cover" aria-labelledby="title">
         <header><a class="wordmark" href="#top" aria-label="Paths home"><PathsLogo /></a><nav><a href="#writing">Writing</a><a href="#about">About</a></nav></header>
-        <div class="sleeve"><img src="/collection/hand.webp" alt="A hand in a red sweater holds a tiny wooden artist." fetchpriority="high" width="1004" height="993" />
-          <video muted loop playsinline preload="none" aria-hidden="true"></video>
+        <div class="sleeve">
+          <picture>
+            <source media="(prefers-reduced-motion: no-preference)" srcset="/collection/stand.webp" />
+            <img src="/collection/hand.webp" alt="A hand in a red sweater picks up a tiny wooden artist." fetchpriority="high" width="1004" height="992" />
+          </picture>
+          <video muted playsinline preload="none" aria-hidden="true"></video>
           <button class="motion" type="button" hidden aria-label="Pause animation"></button>
         </div>
         <div class="intro">
@@ -45,7 +50,7 @@ const essays = Object.entries(import.meta.glob<import("astro").MarkdownInstance<
         <div class="figures" id="figures">
           {stories.map((story, index) => (
             <a class="figure" href={`/person/${story.id}/`}>
-              <img src={`/collection/${story.art}.webp`} width="654" height="980" loading="lazy" alt="" />
+              <img style={`--portrait: portrait-${story.art}`} src={`/collection/${story.art}.webp`} width="654" height="980" loading="lazy" alt="" />
               <small>{String(index+1).padStart(2,"0")} &nbsp; / &nbsp; {story.field}</small>
               <strong>{story.hook}</strong>
               <div>{story.question}</div>
@@ -92,32 +97,43 @@ const essays = Object.entries(import.meta.glob<import("astro").MarkdownInstance<
   const motion = document.querySelector<HTMLButtonElement>(".sleeve .motion")!;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let visible = false;
-  let paused = false;
+  let paused = reduced.matches;
 
   function syncFilm() {
-    if (reduced.matches || !visible || document.hidden || paused) {
+    motion.setAttribute("aria-label", film.ended ? "Replay animation" : paused ? "Play animation" : "Pause animation");
+    motion.hidden = !!film.error;
+    if (film.ended || film.error) return;
+    if (!visible || document.hidden || paused) {
       film.pause();
       return;
     }
     if (!film.src) film.src = "/collection/hand.mp4";
     film.muted = true;
-    film.play().catch(() => {
-      if (film.paused && visible && !document.hidden && !paused) {
-        film.classList.remove("playing");
-        motion.hidden = true;
-      }
+    film.play().catch(error => {
+      if (error.name === "AbortError") return;
+      paused = true;
+      syncFilm();
     });
   }
-  film.addEventListener("playing", () => {
-    film.classList.add("playing");
-    motion.hidden = false;
+  film.addEventListener("playing", () => film.classList.add("playing"));
+  film.addEventListener("error", () => {
+    film.classList.remove("playing");
+    motion.hidden = true;
   });
+  film.addEventListener("ended", syncFilm);
   motion.addEventListener("click", () => {
-    paused = !paused;
-    motion.setAttribute("aria-label", paused ? "Play animation" : "Pause animation");
+    if (film.ended) {
+      film.currentTime = 0;
+      paused = false;
+    } else {
+      paused = !paused;
+    }
     syncFilm();
   });
-  reduced.addEventListener("change", syncFilm);
+  reduced.addEventListener("change", () => {
+    paused = reduced.matches;
+    syncFilm();
+  });
   document.addEventListener("visibilitychange", syncFilm);
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;

@@ -1,4 +1,5 @@
 ---
+import "../styles/portrait-transition.css";
 import { stories } from "../data/collection";
 
 interface Props { person: typeof stories[number] }
@@ -6,7 +7,7 @@ const { person } = Astro.props;
 const next = stories[(stories.findIndex(item => item.id === person.id) + 1) % stories.length];
 ---
 <article class="collected-life" data-life-story>
-  <img src={`/collection/${person.art}.webp`} alt="" width="654" height="980" />
+  <img style={`--portrait: portrait-${person.art}`} src={`/collection/${person.art}.webp`} alt="" width="654" height="980" />
   <div>
     <a class="return" href="/#collection">← Collection</a>
     <p class="eyebrow">{person.field}</p>

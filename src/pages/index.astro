@@ -39,7 +39,7 @@ const content = galleryContent.parse({
 
 <Base {...baseProps(content)}>
   <Fragment slot="head">
-    <link rel="preload" as="image" href="/collection/hand.webp" fetchpriority="high" />
+    <link rel="preload" as="image" href="/collection/stand.webp" media="(prefers-reduced-motion: no-preference)" fetchpriority="high" />
     <meta name="theme-color" content="#000000" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="alternate" type="text/markdown" href={identity.url + "/index.md"} />

@@ -31,12 +31,13 @@ header { position: absolute; z-index: 2; inset: 3.2vh var(--edge) auto; }
 }
 .motion::before { content: ""; display: block; margin: auto; width: 5px; height: 12px; border-inline: 2px solid; box-sizing: content-box; }
 .motion[aria-label="Play animation"]::before { width: 0; height: 0; border: 7px solid transparent; border-right: none; border-left: 10px solid; }
-@media (prefers-reduced-motion: reduce) { .sleeve video, .motion { display: none; } }
+.motion[aria-label="Replay animation"]::before { content: "↻"; border: 0; width: auto; height: auto; font: 24px/1 var(--paths-sans); }
+@media (prefers-reduced-motion: reduce) { .sleeve video { transition: none; } }
+.sleeve img { clip-path: polygon(0 0, 80% 0, 80% 10%, 100% 10%,100% 100%,0 100%); }
 .sleeve :is(img,video) {
   display: block;
   width: 100%;
   height: auto;
-  clip-path: polygon(0 0, 80% 0, 80% 10%, 100% 10%,100% 100%,0 100%);
   mask-image: linear-gradient(90deg, transparent, black 7%);
 }
 .intro { z-index: 1; margin: 5vh 0 0 var(--edge); }
