@@ -1,7 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
 import peopleData from "../../data/people.json";
-
 import { portraitEntries } from "../../data/portraits.mjs";
 
 const people = [...peopleData, ...portraitEntries];
@@ -10,68 +9,80 @@ const categories = [...new Set(people.map((p) => p.category).filter(Boolean))].s
 ---
 
 <Base title="Explore — Look Sideways" mainClass="explore-main">
-  <section class="book-index" aria-labelledby="explore-index-heading">
-    <p class="eyebrow">{people.length.toLocaleString("en-US")} lives</p>
-    <h1 id="explore-index-heading">Find a life.</h1>
-    <label for="search" class="visually-hidden">Search by name, milestone or story</label>
-    <input type="search" id="search" placeholder="Search by name, milestone or story" />
-    <div class="index-tools">
-      <p id="count" role="status" aria-live="polite">Loading paths…</p>
-      <button class="filter-reset" id="clear-filters" type="button" disabled>Clear all</button>
-    </div>
-    <details id="filters">
-      <summary>Filter and sort <span id="active-filters"></span></summary>
-      <fieldset class="filter-options">
-      <legend class="visually-hidden">Filter published paths</legend>
-      <label class="filter-field" for="f-cohort">
-        <span>Cohort</span>
-        <select id="f-cohort">
-          <option value="">All cohorts</option>
-          {cohorts.map((c) => <option value={c}>{c}</option>)}
-        </select>
-      </label>
-      <label class="filter-field" for="f-category">
-        <span>Field</span>
-        <select id="f-category">
-          <option value="">All categories</option>
-          {categories.map((c) => <option value={c}>{c}</option>)}
-        </select>
-      </label>
-      <label class="filter-field" for="f-reach">
-        <span>Outcome reach</span>
-        <select id="f-reach">
-          <option value="">All reach bands</option>
-          <option value="professional">Professionally distinctive</option>
-          <option value="field">Field-leading</option>
-          <option value="extreme">Extreme public outlier</option>
-        </select>
-      </label>
-      <label class="filter-field filter-field-sort" for="f-sort">
-        <span>Order</span>
-        <select id="f-sort">
-          <option value="name">Name (A→Z)</option>
-          <option value="age-asc">Milestone age (low→high)</option>
-          <option value="age-desc">Milestone age (high→low)</option>
-        </select>
-      </label>
-    </fieldset>
-    <div class="filter-footer">
-      <details class="filter-key">
-        <summary>What do these terms mean?</summary>
-        <p><strong>Outcome reach</strong> describes recognition inside the published corpus. It is not a universal percentile without a field and exact-age denominator.</p>
-      </details>
-    </div>
-    </details>
-  </section>
-
-  <div class="story-list" id="results">
-    <div class="explore-state" role="status">Loading published paths…</div>
-  </div>
-  <div class="results-actions" id="results-actions" hidden>
-    <button class="load-more" id="load-more" type="button">Load 48 more paths</button>
+  <header class="book-index archive-heading">
+    <h1>The archive<span>.</span></h1>
+    <label class="archive-search" for="search">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <span class="visually-hidden">Search by name, milestone or story</span>
+      <input type="search" id="search" placeholder="Search by name, milestone or story" />
+    </label>
+  </header>
+  <div class="archive-browser">
+    <aside aria-label="Filter lives" class="archive-sidebar">
+      <div class="archive-tools">
+        <button type="button" id="toggle-filters" aria-controls="filters" aria-expanded="false">Filters<span id="active-filters"></span></button>
+        <h2>Filters</h2>
+        <button class="archive-clear" id="clear-filters" type="button" disabled>Clear all</button>
+      </div>
+      <div id="filters">
+        <fieldset class="cohort-options">
+          <legend>Group</legend>
+          {["", ...cohorts].map(cohort => (
+            <label><input type="radio" name="cohort" value={cohort} checked={!cohort} />{cohort || "All lives"}</label>
+          ))}
+        </fieldset>
+        <label>Field
+          <select id="f-category">
+            <option value="">All fields</option>
+            {categories.map((c) => <option value={c}>{c}</option>)}
+          </select>
+        </label>
+        <label>Age at milestone
+          <select id="f-age">
+            <option value="">All ages</option>
+            <option value="under-18">Under 18</option>
+            <option value="18-21">18–21</option>
+            <option value="22-25">22–25</option>
+            <option value="26-plus">26 and over</option>
+          </select>
+        </label>
+        <label>Outcome reach
+          <select id="f-reach">
+            <option value="">All levels</option>
+            <option value="professional">Professionally distinctive</option>
+            <option value="field">Field-leading</option>
+            <option value="extreme">Extreme public outlier</option>
+          </select>
+        </label>
+        <details class="filter-key">
+          <summary>How is reach defined?</summary>
+          <p>Reach describes recognition within this archive. It can’t tell you someone’s percentile in the wider population.</p>
+        </details>
+        <button id="show-results" type="button">Show results</button>
+      </div>
+    </aside>
+    <section class="archive-matches" aria-label="Matching lives">
+      <div class="archive-tools">
+        <p id="count" role="status" aria-live="polite">Loading lives…</p>
+        <label class="archive-order">
+          <span>Sort by</span>
+          <select id="f-sort" aria-label="Sort by">
+            <option value="name">Name A–Z</option>
+            <option value="age-asc">Youngest first</option>
+            <option value="age-desc">Oldest first</option>
+          </select>
+        </label>
+      </div>
+      <div class="story-list" id="results">
+        <div class="explore-state">Loading…</div>
+      </div>
+      <div class="results-actions" id="results-actions" hidden>
+        <button class="load-more" id="load-more" type="button">Show more lives</button>
+      </div>
+    </section>
   </div>
   <aside class="explore-contribution">
-    <span>Missing from the atlas?</span>
+    <span>Missing from the archive?</span>
     <p>Suggest a person with a dated age-relative outcome and two independent public sources.</p>
     <a href="/contribute/?task=suggest">Suggest a person →</a>
   </aside>
@@ -84,12 +95,9 @@ const categories = [...new Set(people.map((p) => p.category).filter(Boolean))].s
       age_at_milestone?: number;
       category?: string;
       cohort_group?: string;
-      catalytic_ecosystem_score?: number | null;
       early_history_summary?: string;
-      inherited_leverage_score?: number | null;
       milestone_by_age_26?: string;
       name: string;
-      personal_endowment_score?: number | null;
       person_id: string;
       success_tier?: number;
     };
@@ -104,7 +112,17 @@ const categories = [...new Set(people.map((p) => p.category).filter(Boolean))].s
     const resultsActions = document.getElementById("results-actions") as HTMLElement;
     const loadMore = document.getElementById("load-more") as HTMLButtonElement;
     const search = document.getElementById("search") as HTMLInputElement;
-    const fCohort = document.getElementById("f-cohort") as HTMLSelectElement;
+    const groups = Array.from(document.querySelectorAll<HTMLInputElement>('input[name="cohort"]'));
+    const group = () => groups.find(radio => radio.checked)?.value ?? "";
+    const fAge = document.getElementById("f-age") as HTMLSelectElement;
+    const showResults = document.getElementById("show-results")!;
+    const toggle = document.getElementById("toggle-filters")!;
+    toggle.onclick = () => toggle.setAttribute("aria-expanded", String(toggle.getAttribute("aria-expanded") !== "true"));
+    showResults.onclick = () => {
+      toggle.setAttribute("aria-expanded", "false");
+      toggle.focus({ preventScroll: true });
+      toggle.closest("aside")!.scrollIntoView();
+    };
     const fCategory = document.getElementById("f-category") as HTMLSelectElement;
     const fReach = document.getElementById("f-reach") as HTMLSelectElement;
     const fSort = document.getElementById("f-sort") as HTMLSelectElement;
@@ -114,7 +132,7 @@ const categories = [...new Set(people.map((p) => p.category).filter(Boolean))].s
       return String(value).replace(/[&<>"']/g, (character) => entities[character]);
     }
 
-    const controls = [search, fCohort, fCategory, fReach, fSort];
+    const controls = [search, fCategory, fAge, fReach, fSort];
 
     function reachKey(person: Person) {
       if (person.success_tier === 1) return "extreme";
@@ -122,22 +140,18 @@ const categories = [...new Set(people.map((p) => p.category).filter(Boolean))].s
       return "professional";
     }
 
-    function reachLabel(person: Person) {
-      if (person.success_tier === 1) return "Extreme public outlier";
-      if (person.success_tier === 2) return "Field-leading";
-      return "Professionally distinctive";
-    }
-
     function clearAllFilters() {
+      groups[0].checked = true;
       for (const control of controls) control.value = control === fSort ? "name" : "";
       visibleCount = 48;
-      render();
+      render(true);
     }
 
     function syncUrl() {
       const params = new URLSearchParams();
       if (search.value.trim()) params.set("q", search.value.trim());
-      if (fCohort.value) params.set("cohort", fCohort.value);
+      if (group()) params.set("cohort", group());
+      if (fAge.value) params.set("age", fAge.value);
       if (fCategory.value) params.set("field", fCategory.value);
       if (fReach.value) params.set("reach", fReach.value);
       if (fSort.value !== "name") params.set("order", fSort.value);
@@ -145,16 +159,23 @@ const categories = [...new Set(people.map((p) => p.category).filter(Boolean))].s
       window.history.replaceState({}, "", query ? `${window.location.pathname}?${query}` : window.location.pathname);
     }
 
-    function render() {
+    function render(resetPosition = false) {
       if (!people) return;
       const spelling = search.value.trim().toLowerCase().normalize("NFC");
       const q = searchKey(spelling);
-      const cohort = fCohort.value;
+      const cohort = group();
       const category = fCategory.value;
       const reach = fReach.value;
       const sort = fSort.value;
 
+      const ageFilter = fAge.value;
       const list = people.filter((p) => {
+        if (ageFilter) {
+          const age = p.age_at_milestone;
+          if (age == null) return false;
+          const band = age < 18 ? "under-18" : age <= 21 ? "18-21" : age <= 25 ? "22-25" : "26-plus";
+          if (band !== ageFilter) return false;
+        }
         if (cohort && p.cohort_group !== cohort) return false;
         if (category && p.category !== category) return false;
         if (reach && (p.success_tier == null || reachKey(p) !== reach)) return false;
@@ -170,31 +191,28 @@ const categories = [...new Set(people.map((p) => p.category).filter(Boolean))].s
       else if (sort === "age-desc") list.sort((a,b) => (b.age_at_milestone||0) - (a.age_at_milestone||0));
       else if (sort === "name") list.sort((a,b) => a.name.localeCompare(b.name));
 
-      const filterLabels = [
-        q ? `“${search.value.trim()}”` : "",
-        cohort,
-        category,
-        reach ? reachLabel({ name: "", person_id: "", success_tier: reach === "extreme" ? 1 : reach === "field" ? 2 : 3 }) : "",
-      ].filter(Boolean);
-      activeFilters.textContent = filterLabels.length ? filterLabels.join(" · ") : "";
-      clearFilters.disabled = filterLabels.length === 0 && sort === "name";
+      const applied = [cohort, category, fAge.value, reach].filter(Boolean).length;
+      activeFilters.textContent = applied ? ` (${applied})` : "";
+      clearFilters.disabled = !applied && !spelling && sort === "name";
+      countEl.textContent = `${list.length.toLocaleString()} ${list.length === 1 ? "life" : "lives"}`;
+      showResults.textContent = list.length ? `Show ${countEl.textContent}` : "View results";
       syncUrl();
+      const listTop = results.closest("section")!;
+      if (resetPosition && listTop.getBoundingClientRect().top < 0) listTop.scrollIntoView();
 
       if (list.length === 0) {
-        countEl.textContent = `0 of ${people.length.toLocaleString()} paths`;
-        results.innerHTML = '<div class="explore-state explore-state-empty" role="status"><strong>No paths match this combination.</strong><span>Remove a filter or return to the full atlas.</span><button class="filter-reset" data-clear-filters type="button">Clear all filters</button></div>';
+        results.innerHTML = '<div class="explore-state explore-state-empty" role="status"><strong>No matching lives.</strong><span>Try another name or remove a filter.</span><button class="filter-reset" data-clear-filters type="button">Clear all filters</button></div>';
         resultsActions.hidden = true;
         return;
       }
 
       const displayed = list.slice(0, visibleCount);
-      countEl.textContent = `${displayed.length.toLocaleString()} of ${list.length.toLocaleString()} matching paths`;
       resultsActions.hidden = displayed.length >= list.length;
       results.innerHTML = displayed.map((p) => {
         const href = "/person/" + encodeURIComponent(p.person_id) + "/";
         return `
           <a class="story-line" href="${href}">
-            <div><strong>${escapeHtml(p.name)}</strong><small>${escapeHtml(p.category || "")}</small></div>
+            <div><strong>${escapeHtml(p.name)}</strong><small>${escapeHtml(p.category || "")}${p.age_at_milestone == null ? "" : " · Age " + escapeHtml(p.age_at_milestone)}</small></div>
             <span>${escapeHtml(p.milestone_by_age_26 || p.early_history_summary || "")}</span>
             <i aria-hidden="true">→</i>
           </a>
@@ -203,17 +221,20 @@ const categories = [...new Set(people.map((p) => p.category).filter(Boolean))].s
     }
 
     const params = new URLSearchParams(window.location.search);
-    if (["cohort", "field", "reach", "order"].some(key => params.has(key))) document.querySelector<HTMLDetailsElement>("#filters")!.open = true;
     search.value = params.get("q") ?? "";
-    fCohort.value = params.get("cohort") ?? "";
+    (groups.find(input => input.value === params.get("cohort")) ?? groups[0]).checked = true;
+    fAge.value = params.get("age") ?? "";
     fCategory.value = params.get("field") ?? "";
     fReach.value = params.get("reach") ?? "";
     fSort.value = params.get("order") ?? "name";
 
-    for (const control of controls) {
+    for (const select of [fCategory, fAge, fReach, fSort]) {
+      if (select.selectedIndex < 0) select.selectedIndex = 0;
+    }
+    for (const control of [...controls, ...groups]) {
       control.addEventListener("input", () => {
         visibleCount = 48;
-        render();
+        render(true);
       });
     }
     clearFilters.addEventListener("click", clearAllFilters);
