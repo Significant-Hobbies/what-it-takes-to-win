@@ -19,11 +19,10 @@ const relationshipOptions = [
 >
   <section class="contribute-hero" data-clarity-contract="public-contribution-workflow">
     <div>
-      <p class="contribute-kicker">Public research desk · issue #29</p>
+      <p class="contribute-kicker">Contribute to Paths</p>
       <h1>Make the record better.</h1>
       <p class="contribute-lede">
-        Point to someone missing or correct a claim already published. Bring the
-        evidence; the existing research gates decide what changes.
+        Suggest someone for the archive or help us correct a detail in a life we’ve collected.
       </p>
     </div>
     <aside class="contribute-boundary" aria-label="Contribution boundary">
@@ -67,7 +66,6 @@ const relationshipOptions = [
     <section class="contribute-sheet" aria-live="polite">
       <div id="suggest-panel" data-panel="suggest">
         <header class="contribute-sheet-heading">
-          <span>Task A · coverage signal</span>
           <h2>Who is missing?</h2>
           <p>
             Suggest a person only when you can name a dated outcome at age 30
@@ -138,25 +136,23 @@ const relationshipOptions = [
 
       <div id="edit-panel" data-panel="edit" hidden>
         <header class="contribute-sheet-heading">
-          <span>Task B · correction note</span>
           <h2>What should change?</h2>
           <p>
-            Quote one claim, state the correction plainly, and attach the
-            strongest public source you have. An issue never edits the record directly.
+            Quote the claim, explain the correction and link to a public source.
           </p>
         </header>
 
         <form id="edit-form" novalidate>
           <div class="contribute-error-summary" data-error-summary role="alert" hidden></div>
           <div class="contribute-field-grid">
-            <label class="contribute-field">
+            <label class="contribute-field contribute-field-wide">
               <span>Person or profile</span>
               <input name="person" maxlength="160" required />
               <small data-error-for="person"></small>
             </label>
-            <label class="contribute-field">
+            <label class="contribute-field contribute-field-wide">
               <span>Profile URL <em>optional</em></span>
-              <input name="profileUrl" type="url" inputmode="url" placeholder="https://paths.significanthobbies.com/person/…" />
+              <textarea name="profileUrl" rows="2" inputmode="url" spellcheck="false" placeholder="https://paths.significanthobbies.com/person/…"></textarea>
               <small data-error-for="profileUrl"></small>
             </label>
             <label class="contribute-field contribute-field-wide">
@@ -386,7 +382,7 @@ const relationshipOptions = [
     const initialTask = params.get("task") === "edit" ? "edit" : "suggest";
     const editForm = document.getElementById("edit-form") as HTMLFormElement;
     const person = editForm.elements.namedItem("person") as HTMLInputElement;
-    const profileUrl = editForm.elements.namedItem("profileUrl") as HTMLInputElement;
+    const profileUrl = editForm.elements.namedItem("profileUrl") as HTMLTextAreaElement;
     person.value = params.get("person") || "";
     profileUrl.value = params.get("profile") || "";
     setTask(initialTask);

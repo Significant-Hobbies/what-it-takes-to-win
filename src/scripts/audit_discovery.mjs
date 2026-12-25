@@ -1,3 +1,4 @@
+import { portraitEntries } from "../data/portraits.mjs";
 import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { dist, origin, people, comparisonIsIndexable } from "../lib/discovery.mjs";
@@ -46,7 +47,7 @@ const essayPages = (await readdir(path.join(dist, "essays"), { withFileTypes: tr
 const essayCount = 1 + essayPages; // essays index + one page per essay
 const luckCount = 1 + luckCases.length; // luck index + one page per case study
 // Changelog is public but is not one of the legacy API catalog core surfaces.
-const expectedSitemapCount = coreSurfaceCount + 1 + essayCount + luckCount + turningPoints.length + people.length + indexableComparisons.length + publishedFirstProofRecords.length;
+const expectedSitemapCount = coreSurfaceCount + 1 + essayCount + luckCount + turningPoints.length + people.length + portraitEntries.length + indexableComparisons.length + publishedFirstProofRecords.length;
 if (
   sitemap.startsWith('<?xml version="1.0" encoding="UTF-8"?>')
   && sitemapUrls.length === expectedSitemapCount

@@ -87,7 +87,7 @@
 }
 
 .nav-search input {
-  background: #101621;
+  background: #161311;
 }
 
 .hero:not(.research-hero, .coverage-hero) {
@@ -233,7 +233,7 @@
   min-height: 46px;
   border-color: var(--border);
   border-radius: var(--radius-sm);
-  background: #0d121c;
+  background: #181513;
 }
 
 .filters input[type="search"]:hover,

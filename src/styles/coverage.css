@@ -168,15 +168,15 @@
 .coverage-boundary {
   border: 0;
   border-radius: 0;
-  background: var(--survey-ink);
-  color: var(--sheet);
-  transform: rotate(-0.25deg);
+  background: var(--index-sheet);
+  color: var(--text);
+  border-top: 2px solid var(--thread);
 }
 
 .coverage-boundary h2,
 .coverage-boundary > div:first-child > p:last-child,
 .coverage-boundary .boundary-ledger strong {
-  color: var(--sheet);
+  color: var(--text);
 }
 
 .coverage-boundary .eyebrow,
@@ -189,7 +189,7 @@
 }
 
 .coverage-boundary .boundary-ledger article {
-  background: var(--survey-ink);
+  background: var(--index-sheet);
 }
 
 .coverage-release {

@@ -3,7 +3,10 @@ import Base from "@saas-maker/templates/Base.astro";
 import { GalleryPage } from "@saas-maker/templates/gallery-page";
 import { baseProps } from "@saas-maker/templates/page";
 import { galleryContent } from "@saas-maker/templates/schema";
-import { footerContent } from "../lib/footer";
+import Collector from "../components/Collector.astro";
+import "../styles/guided-collection.css";
+import StudioFooter from "../components/StudioFooter.astro";
+import { turningPoints } from "../data/turning-points.mjs";
 import home from "../content/home.json";
 import Clarity from "../components/Clarity.astro";
 import SiteHeader from "../components/SiteHeader.astro";
@@ -16,7 +19,7 @@ const structuredData = {
   {"@type":"WebApplication", "@id":"https://paths.significanthobbies.com/#app", name:identity.name, alternateName:["paths.significanthobbies.com","Look Sideways"], url:"https://paths.significanthobbies.com/", applicationCategory:"EducationalApplication", isAccessibleForFree:true, publisher:{"@type":"Organization","@id":"https://significanthobbies.com/#org","name":"Significant Hobbies","url":"https://significanthobbies.com"}},
   {"@type":"Dataset", "@id":"https://paths.significanthobbies.com/#dataset", name:"Paths documented lives", description:`${people.length.toLocaleString()} documented paths with explicit source and interpretation boundaries.`, url:"https://paths.significanthobbies.com/explore/"},
   {"@type": "Article",
-  headline: "Same age. Different starting lines.",
+  headline: home.hero.title.replaceAll("*", ""),
   description: "A guided research exhibit about conditions, work, chance and the limits of comparison.",
   url: "https://paths.significanthobbies.com/",
   isPartOf: { "@id": "https://paths.significanthobbies.com/#website" }
@@ -33,13 +36,14 @@ const content = galleryContent.parse({
     },
   },
 });
-if (content.footer) content.footer = footerContent;
+
 ---
 
 <Base {...baseProps(content)}>
   <Fragment slot="head">
-    <link rel="preload" as="image" href={content.hero.image} fetchpriority="high" />
-    <meta name="theme-color" content="#eef0e7" />
+    <style is:inline media="(prefers-reduced-motion: no-preference)">@view-transition { navigation: auto; }</style>
+    <link rel="preload" as="image" href="/collection/stand.webp" media="(prefers-reduced-motion: no-preference)" fetchpriority="high" />
+    <meta name="theme-color" content="#000000" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="alternate" type="text/markdown" href={identity.url + "/index.md"} />
     <meta name="ai-summary" content={content.page.description} />
@@ -59,6 +63,8 @@ if (content.footer) content.footer = footerContent;
     ></script>
     <script is:inline>
       document.addEventListener("DOMContentLoaded", () => {
+        const skip = document.querySelector('a[href="#main"]');
+        if (skip) skip.href = "#collection";
         const events = { "#the-start": "journey_continued", "/explore/": "archive_opened" };
         for (const link of document.querySelectorAll("a[href]")) {
           const name = events[link.getAttribute("href")];
@@ -67,16 +73,43 @@ if (content.footer) content.footer = footerContent;
       }, { once: true });
     </script>
   </Fragment>
-  <SiteHeader />
-  <div id="the-survivor" class="paths-home">
-    <GalleryPage content={content} header={false} />
+  <Collector />
+  <div id="the-survivor" class="paths-home" data-turns={JSON.stringify(Object.fromEntries(turningPoints.map(point => [point.tag, point.id])))}>
+    <SiteHeader />
+    <GalleryPage content={content} header={false} footer={false} />
   </div>
+  <StudioFooter />
 </Base>
+
+<script>
+  for (const section of document.querySelectorAll('#the-survivor [id^="life-"]')) {
+    const link = document.createElement("a");
+    link.href = `/person/${section.id.slice(5)}/`;
+    link.textContent = "Read the full life →";
+    section.querySelector("dl")?.after(link);
+  }
+  const turns = JSON.parse(document.querySelector<HTMLElement>("#the-survivor")!.dataset.turns!);
+  document.querySelectorAll("#the-sequence dt").forEach(title => {
+    const tag = title.nextElementSibling?.textContent;
+    if (!tag || !turns[tag]) return;
+    const link = document.createElement("a");
+    link.href = `/turning-points/${turns[tag]}/`;
+    link.textContent = title.textContent;
+    title.replaceChildren(link);
+  });
+  const essays = ["who-filled-the-kings-jug", "everyone-has-lost-their-marbles"];
+  document.querySelectorAll("#essays dt").forEach((title, index) => {
+    const link = document.createElement("a");
+    link.href = `/#${essays[index]}`;
+    link.textContent = title.textContent;
+    title.replaceChildren(link);
+  });
+</script>
 
 <style>
   .paths-home :global(#main) {
-    --cover-ink: #14251f;
-    --cover-paper: #e9e6b9;
+    --cover-ink: #000000;
+    --cover-paper: #f8f2e7;
     --background: var(--paths-paper);
     --foreground: var(--paths-ink);
     --muted-foreground: var(--paths-muted);
@@ -86,6 +119,7 @@ if (content.footer) content.footer = footerContent;
     --brand-ink: var(--paths-ink);
     --accent-ink: var(--paths-ink);
     --ring: var(--paths-ink);
+    --font-display: var(--display);
     --font-text: var(--paths-sans);
     background: var(--background);
     color: var(--foreground);
@@ -103,7 +137,7 @@ if (content.footer) content.footer = footerContent;
     --background: var(--cover-ink);
     --foreground: var(--cover-paper);
     --brand-ink: var(--cover-paper);
-    --muted-foreground: #d2e2e5;
+    --muted-foreground: #c4bcb1;
     color: var(--foreground);
   }
 
@@ -114,9 +148,4 @@ if (content.footer) content.footer = footerContent;
     font: 400 0.9375rem/1.5 var(--paths-sans);
   }
 
-  @media (min-width: 48rem) {
-    .paths-home :global(#main > section:first-child) {
-      min-height: clamp(35rem, 76vh, 48rem);
-    }
-  }
 </style>

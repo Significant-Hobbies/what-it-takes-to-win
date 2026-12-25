@@ -1,0 +1,234 @@
+---
+import PathsLogo from "./PathsLogo.astro";
+import { stories } from "../data/collection";
+import "../styles/collection.css";
+
+const illustrations: Record<string, string> = {
+  "everyone-has-lost-their-marbles": "marbles",
+  "who-filled-the-kings-jug": "jug",
+};
+// Load the essay bodies without importing the archive layout and its global styles.
+const essays = Object.entries(import.meta.glob<import("astro").MarkdownInstance<{ author?: string; aiWritten?: boolean; title: string; subtitle?: string; readingMinutes: number; date: string }>>(
+  "../pages/essays/*.md", { eager: true, query: "?astroMarkdownContentEntry" },
+)).filter(([, { frontmatter }]) => frontmatter.author === "Sarthak Agrawal" && !frontmatter.aiWritten)
+  .map(([file, { frontmatter, Content }]) => {
+    const slug = file.split("/").pop()!.replace(/\.md$/, "");
+    return { ...frontmatter, Content, slug, illustration: illustrations[slug] };
+  })
+  .sort((a, b) => b.date.localeCompare(a.date));
+
+---
+<div class="collector">
+    <main id="top">
+      <section class="cover" aria-labelledby="title">
+        <header><a class="wordmark" href="#top" aria-label="Paths home"><PathsLogo /></a><nav><a href="#the-survivor">Journey</a><a href="#writing">Writing</a><a href="#about">About</a></nav></header>
+        <div class="sleeve">
+          <picture>
+            <source media="(prefers-reduced-motion: no-preference)" srcset="/collection/stand.webp" />
+            <img src="/collection/hand.webp" alt="A hand in a red sweater picks up a tiny wooden artist." fetchpriority="high" width="1004" height="992" />
+          </picture>
+          <video muted playsinline preload="none" aria-hidden="true"></video>
+          <button class="motion" type="button" hidden aria-label="Pause animation"></button>
+        </div>
+        <div class="intro">
+          <h1 id="title">I collect<br/>people<span>.</span></h1>
+          <p>Explore their lives so you can<br/>stop judging yours.</p>
+          <a class="action" href="#collection">Open the collection <i aria-hidden="true">→</i></a>
+        </div>
+      </section>
+      <section id="collection" class="chapter" aria-labelledby="collection-title" tabindex="-1">
+        <div class="bar"><a class="wordmark" href="#top" aria-label="Paths home"><PathsLogo /></a><div class="shelf-links">
+            <button type="button" class="surprise" hidden>Surprise me</button>
+            <a href="/explore/">Explore the archive ↗</a>
+          </div>
+        </div>
+        <div class="shelf-heading">
+          <h2 id="collection-title">Choose a life<span>.</span></h2>
+          <div class="shelf-controls" hidden>
+            <button type="button" class="shuffle" aria-controls="figures" hidden>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 5h3c6 0 8 14 14 14h3m-4-4 4 4-4 4M2 19h3c2 0 3-1 5-4m4-6c2-3 3-4 5-4h3m-4-4 4 4-4 4"/></svg>
+              Shuffle
+            </button>
+            <span id="shuffle-status" aria-live="polite"></span>
+            <output aria-live="polite"></output>
+            <button type="button" aria-controls="figures" aria-label="Previous lives">←</button>
+            <button type="button" aria-controls="figures" aria-label="More lives">→</button>
+          </div>
+        </div>
+        <div class="figures" id="figures">
+          {stories.map((story, index) => (
+            <a class="figure" href={`/person/${story.id}/`}>
+              <img style={`--portrait: portrait-${story.art}`} src={`/collection/${story.art}.webp`} width="654" height="980" loading="lazy" alt="" />
+              <small>{String(index+1).padStart(2,"0")} &nbsp; / &nbsp; {story.field}</small>
+              <strong>{story.hook}</strong>
+              <div>{story.question}</div>
+              <i aria-hidden="true">→</i>
+            </a>
+          ))}
+        </div>
+      </section>
+      <section class="chapter" id="writing" aria-labelledby="writing-title" tabindex="-1">
+        <div class="bar"><a class="wordmark" href="#top" aria-label="Paths home"><PathsLogo /></a><a href="#collection">Collection ↑</a></div>
+        <h2 id="writing-title">Writing<span>.</span></h2>
+        {essays.map(essay => (
+          <a class="post" href={`#${essay.slug}`}>
+            {essay.illustration && <img src={`/collection/${essay.illustration}.webp`} width="640" height="640" alt="" loading="lazy" />}
+            <div>
+              <h3>{essay.title}</h3>
+              <small>{essay.readingMinutes} min read</small>
+            </div>
+            <i aria-hidden="true">→</i>
+          </a>
+        ))}
+      </section>
+      <section class="chapter" id="about" tabindex="-1">
+        <h2>Why Paths<span>?</span></h2>
+        <p>Maybe you’ve looked up how old someone was when they did something remarkable. Then you did the maths.</p>
+        <p>Look a little earlier. A school bought a computer. A family moved. A stranger happened to be listening.</p>
+        <p>What would you see if you gave your own story that much room?</p>
+        <a class="action" href="#the-survivor">Take the guided journey <i aria-hidden="true">→</i></a>
+      </section>
+    </main>
+    {essays.map(({ Content, slug, title, subtitle, author, readingMinutes }) => (
+      <article class="story essay" id={slug} tabindex="-1" aria-labelledby={`${slug}-title`}>
+        <a class="back" href="#writing">← &nbsp; Writing</a>
+        <small>{author} · {readingMinutes} min read</small>
+        <h2 id={`${slug}-title`}>{title}</h2>
+        {subtitle && <p class="subtitle">{subtitle}</p>}
+        <div class="prose"><Content /></div>
+        <a class="action" href="#writing">Back to writing <i aria-hidden="true">↑</i></a>
+      </article>
+    ))}
+</div>
+<script>
+  import { drawShelf } from "../lib/shuffle-shelf.mjs";
+  const film = document.querySelector<HTMLVideoElement>(".sleeve video")!;
+  const motion = document.querySelector<HTMLButtonElement>(".sleeve .motion")!;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  let visible = false;
+  let paused = reduced.matches;
+
+  function syncFilm() {
+    motion.setAttribute("aria-label", film.ended ? "Replay animation" : paused ? "Play animation" : "Pause animation");
+    motion.hidden = !!film.error;
+    if (film.ended || film.error) return;
+    if (!visible || document.hidden || paused) {
+      film.pause();
+      return;
+    }
+    if (!film.src) film.src = "/collection/hand.mp4";
+    film.muted = true;
+    film.play().catch(error => {
+      if (error.name === "AbortError") return;
+      paused = true;
+      syncFilm();
+    });
+  }
+  film.addEventListener("playing", () => film.classList.add("playing"));
+  film.addEventListener("error", () => {
+    film.classList.remove("playing");
+    motion.hidden = true;
+  });
+  film.addEventListener("ended", syncFilm);
+  motion.addEventListener("click", () => {
+    if (film.ended) {
+      film.currentTime = 0;
+      paused = false;
+    } else {
+      paused = !paused;
+    }
+    syncFilm();
+  });
+  reduced.addEventListener("change", () => {
+    paused = reduced.matches;
+    syncFilm();
+  });
+  document.addEventListener("visibilitychange", syncFilm);
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    syncFilm();
+  }).observe(film);
+
+  const strip = document.querySelector<HTMLElement>("#figures")!;
+  const controls = document.querySelector<HTMLElement>(".shelf-controls")!;
+  const [previous, next] = controls.querySelectorAll<HTMLButtonElement>("button[aria-label]");
+  const range = controls.querySelector("output")!;
+  const cards = Array.from(strip.querySelectorAll("a"));
+
+  type Life = { id: string; art: string; field: string; hook: string; question?: string };
+  const shuffle = controls.querySelector<HTMLButtonElement>(".shuffle")!;
+  const surprise = document.querySelector<HTMLButtonElement>(".surprise")!;
+  const pathFor = (life: Life) => `/person/${encodeURIComponent(life.id)}/`;
+
+  function showLives(lives: Life[]) {
+    lives.forEach((life, index) => {
+      const card = cards[index];
+      card.href = pathFor(life);
+      const image = card.querySelector("img")!;
+      image.src = `/collection/${life.art}.webp`;
+      image.style.setProperty("--portrait", "portrait-" + life.art.replace("/", "-"));
+      card.querySelector("small")!.textContent = `${String(index + 1).padStart(2, "0")}  /  ${life.field}`;
+      card.querySelector("strong")!.textContent = life.hook;
+      card.querySelector("div")!.textContent = life.question ?? "";
+    });
+    history.replaceState({ ...history.state, shelf: lives }, "");
+    updateShelf();
+  }
+
+  async function loadShelf() {
+    const response = await fetch("/data/shelf.json");
+    if (!response.ok) return;
+    const pool: Life[] = await response.json();
+    const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming;
+    const saved = navigation?.type === "back_forward" && history.state?.shelf;
+    showLives(saved || drawShelf(pool, cards.length));
+    shuffle.hidden = false;
+    surprise.hidden = false;
+    shuffle.onclick = () => {
+      const previous = cards.map(card => decodeURIComponent(card.pathname.split("/")[2]));
+      showLives(drawShelf(pool, cards.length, previous));
+      const rewind = () => strip.scrollTo({ left: 0, behavior: "instant" });
+      rewind();
+      // Cancel any pending frame from an arrow scroll before the new shelf appears.
+      requestAnimationFrame(rewind);
+      if (!reduced.matches) strip.animate([{ opacity: .35 }, { opacity: 1 }], 350);
+      document.querySelector("#shuffle-status")!.textContent = `New lives. First up, ${cards[0].querySelector("strong")!.textContent}`;
+    };
+    surprise.onclick = () => location.assign(pathFor(pool[Math.floor(Math.random() * pool.length)]));
+  }
+
+  // The original eleven stories remain usable if the archive is offline.
+  loadShelf().catch(() => { shuffle.hidden = true; });
+
+  function updateShelf() {
+    if (!strip.clientWidth) return;
+    const width = cards[1].offsetLeft - cards[0].offsetLeft;
+    const first = Math.round(strip.scrollLeft / width);
+    const visible = Math.round(strip.clientWidth / width);
+    const last = Math.min(cards.length, first + visible);
+    controls.hidden = cards.length <= visible;
+    previous.disabled = first === 0;
+    next.disabled = last === cards.length;
+    const label = `${first + 1}–${last} / ${cards.length}`;
+    if (range.value !== label) range.value = label;
+  }
+
+  function move(direction: number) {
+    const step = cards[1].offsetLeft - cards[0].offsetLeft;
+    strip.scrollBy({ left: direction * step * Math.round(strip.clientWidth / step) });
+  }
+
+  previous.onclick = () => move(-1);
+  next.onclick = () => move(1);
+  strip.addEventListener("keydown", event => {
+    if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+    event.preventDefault();
+    const index = cards.indexOf(document.activeElement as HTMLAnchorElement);
+    const direction = event.key === "ArrowLeft" ? -1 : 1;
+    if (index < 0) move(direction);
+    else cards[index + direction]?.focus();
+  });
+  strip.addEventListener("scroll", updateShelf, { passive: true });
+  new ResizeObserver(updateShelf).observe(strip);
+  updateShelf();
+</script>

@@ -41,7 +41,8 @@ const contracts = [
     name: "Canonical story landing",
     file: "index.html",
     markers: [
-      "same age.",
+      "Who filled",
+      "You arrive just in time to see them pour.",
       "see what came before",
       "the task is the same.",
       "a breakthrough",

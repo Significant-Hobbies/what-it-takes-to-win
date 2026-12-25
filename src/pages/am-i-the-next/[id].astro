@@ -1,4 +1,6 @@
 ---
+import ProfileIntro from "../../components/ProfileIntro.astro";
+import LifeYears from "../../components/LifeYears.astro";
 import Base from "../../layouts/Base.astro";
 import peopleData from "../../data/people.json";
 import {
@@ -48,25 +50,21 @@ const structuredData = {
   canonicalPath={`/am-i-the-next/${person.person_id}/`}
   structuredData={structuredData}
 >
-  <section class="hero next-person-hero">
-    <p class="eyebrow">Break a comparison</p>
-    <h1>You are not the next {person.name}.</h1>
-    <p class="lede">
-      That is not pessimism. It is precision. You can study this path, but you cannot
-      inherit its conditions, replay its sequence, or schedule its luck.
-    </p>
-    <div class="next-person-meta">
-      <span>Milestone at <strong>{person.age_at_milestone}</strong></span>
-      <span>Outcome reach <strong>{reachBand.label}</strong></span>
-      <span>Sources <strong>{person.source_urls.length}</strong></span>
-    </div>
-  </section>
-
-  <div class="insight-callout" data-clarity-contract="comparison-redundancy">
-    <strong>Keep the mechanisms. Drop the identity.</strong>
-    {" "}{person.early_history_summary || person.evidence_summary}
-  </div>
-
+  <article class="biography">
+    <a href="/compare/">← Choose another moment</a>
+    <ProfileIntro person={person}>
+      <p class="eyebrow">Age {person.age_at_milestone} · {reachBand.label}</p>
+      <h1>{person.name}</h1>
+      <p class="opening">{person.milestone_by_age_26}</p>
+    </ProfileIntro>
+    <LifeYears steps={firstTrajectorySteps} />
+    <section data-clarity-contract="comparison-redundancy">
+      <h2>Which part could you repeat?</h2>
+      <p class="opening">{person.early_history_summary || person.evidence_summary}</p>
+      <p>You are not the next {person.name}. Pick one thing you could practise this week. Which parts of the story depended on someone else opening a door?</p>
+    </section>
+    <details class="archive-record">
+      <summary>Look closer at the advantages behind this life</summary>
   <section class="condition-factors" data-clarity-contract="condition-factors" aria-labelledby="comparison-factors-heading">
     <div class="section-heading">
       <p class="eyebrow">The same three questions everywhere</p>
@@ -120,25 +118,8 @@ const structuredData = {
     </div>
   </section>
 
-  {firstTrajectorySteps.length > 0 && (
-    <section aria-labelledby="trajectory-snapshot-heading">
-      <div class="section-heading">
-        <p class="eyebrow">Sequence matters</p>
-        <h2 id="trajectory-snapshot-heading">These conditions arrived in this order.</h2>
-        <p>A different order is a different path—even when some ingredients look familiar.</p>
-      </div>
-      <ol class="next-trajectory">
-        {firstTrajectorySteps.map((step) => (
-          <li>
-            <span>{step.year} · age {step.age}</span>
-            <strong>{step.title || "Documented transition"}</strong>
-            <p>{step.description}</p>
-          </li>
-        ))}
-      </ol>
-    </section>
-  )}
-
+    </details>
+  </article>
   <section class="grid grid-2 interpretation-grid" aria-label="Where this comparison breaks">
     <article class="card">
       <h3>What transfers</h3>

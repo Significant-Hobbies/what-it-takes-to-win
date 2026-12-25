@@ -324,13 +324,13 @@
 .overlap-tier i {
   width: 9px;
   height: 9px;
-  background: #879cff;
+  background: #e28273;
   border-radius: 2px;
 }
 
-.overlap-tier-2 i { background: #77cdb8; }
+.overlap-tier-2 i { background: #8eb9b0; }
 .overlap-tier-3 i { background: #d5af68; }
-.overlap-tier-4 i { background: #8f98aa; }
+.overlap-tier-4 i { background: #b8ada3; }
 .overlap-tier strong { color: var(--text); }
 
 .overlap-size-key {
@@ -345,7 +345,7 @@
 .overlap-size-key i {
   display: inline-block;
   flex: 0 0 auto;
-  background: #879cff;
+  background: #e28273;
   border: 1px solid var(--bg);
   border-radius: 50%;
   opacity: 0.8;

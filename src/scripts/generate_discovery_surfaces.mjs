@@ -1,3 +1,4 @@
+import { portraitEntries } from "../data/portraits.mjs";
 import { generatePublicReadability } from './public-readability.mjs';
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -412,6 +413,7 @@ const canonicalRoutes = [
   ...luckCases.map((item) => `/luck/${item.id}/`),
   ...turningPoints.map((item) => `/turning-points/${item.id}/`),
   ...publishedFirstProofRecords.map((record) => `/first-proof/${record.id}/`),
+  ...portraitEntries.map((person) => `/person/${person.person_id}/`),
   ...people.map((person) => `/person/${encodeURIComponent(safeId(person))}/`),
   ...indexableComparisons.map(
     (person) => `/am-i-the-next/${encodeURIComponent(safeId(person))}/`,
@@ -804,7 +806,7 @@ await emit(
 );
 
 console.log(
-  `Generated discovery surfaces: ${canonicalRoutes.length} canonical URLs, ${people.length + indexableComparisons.length + coreSurfaces.length + essays.length} Markdown mirrors, ${indexableComparisons.length} indexable comparisons`,
+  `Generated discovery surfaces: ${canonicalRoutes.length} canonical URLs, ${people.length + portraitEntries.length + indexableComparisons.length + coreSurfaces.length + essays.length} Markdown mirrors, ${indexableComparisons.length} indexable comparisons`,
 );
 
 await generatePublicReadability({ root, dist, paths: canonicalRoutes, people, turningPoints, publishedFirstProofRecords });

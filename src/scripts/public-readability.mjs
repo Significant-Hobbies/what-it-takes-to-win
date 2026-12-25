@@ -1,3 +1,4 @@
+import { portraitEntries } from "../data/portraits.mjs";
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import home from '../content/home.json' with { type: 'json' };
@@ -36,7 +37,8 @@ export async function generatePublicReadability(options) {
       } else {
         const [group, id] = path.split('/').filter(Boolean);
         const props = group === 'turning-points' ? { point: turningPoints.find((row) => row.id === id) } : group === 'first-proof' && id ? { record: publishedFirstProofRecords.find((row) => row.id === id) } : {};
-        const file = id ? `src/pages/${group}/[id].astro` : `src/pages/${group}/index.astro`;
+        const standalone = group === 'person' && portraitEntries.some((entry) => entry.person_id === id);
+        const file = standalone ? 'src/pages/person/[...id].astro' : id ? `src/pages/${group}/[id].astro` : `src/pages/${group}/index.astro`;
         result = await renderer.render(file, path, props);
       }
       if (result.robots?.includes('noindex')) throw new Error(`Noindex route registered: ${path}`);
@@ -45,7 +47,7 @@ export async function generatePublicReadability(options) {
       const title = (result.title || identity.name).replaceAll('Look Sideways', identity.name);
       const description = result.description || defaultDescription;
       let body = result.body;
-      if (path === '/explore/') body += initialAtlas(people);
+      if (path === '/explore/') body += initialAtlas([...people, ...portraitEntries]);
       if (path === '/roi/') body += '\n\n' + roiGuide.slice(roiStart);
       body = `# ${title}\n\n> ${description}\n\nCanonical: ${canonical}\n\n${body}`;
       pages[path] = absoluteMarkdownLinks(body, canonical, { htmlPathsByMarkdown: aliases });
@@ -67,11 +69,20 @@ export async function generatePublicReadability(options) {
     const target = collection ? `/${collection}/:slug.md` : new URL(route.md).pathname;
     directAliases.set(alias, target);
   }
-  await emit('/_redirects', [...directAliases].sort(([a], [b]) => Number(a.includes(':slug')) - Number(b.includes(':slug'))).flatMap(([alias, target]) => [
+  const movedEssay = [
+    '/essays/patti-tani /person/patti-tani/ 301',
+    '/essays/patti-tani/ /person/patti-tani/ 301',
+    '/essays/patti-tani.md /person/patti-tani.md 301',
+    '/api/md/essays/patti-tani /person/patti-tani.md 301',
+    '/api/md/essays/patti-tani/ /person/patti-tani.md 301',
+  ];
+  await emit('/_redirects', movedEssay.concat([...directAliases].sort(([a], [b]) => Number(a.includes(':slug')) - Number(b.includes(':slug'))).flatMap(([alias, target]) => [
     `${alias} ${target} 200`, `${alias}/ ${target} 200`,
-  ]).join('\n') + '\n');
-  await emit('/llms.txt', buildMarkdownIndex(manifest, routes));
-  await emit('/llms-full.txt', fullGuide + '\n\n' + await buildFullMarkdown(manifest, routes, (path) => pages[path], { maxChars: 500000 - fullGuide.length - 2 }));
+  ])).join('\n') + '\n');
+  const portraits = new Set(portraitEntries.map(entry => `/person/${entry.person_id}/`));
+  const guideRoutes = [...routes.filter(route => portraits.has(route.path)), ...routes.filter(route => !portraits.has(route.path))];
+  await emit('/llms.txt', buildMarkdownIndex(manifest, guideRoutes));
+  await emit('/llms-full.txt', fullGuide + '\n\n' + await buildFullMarkdown(manifest, guideRoutes, (path) => pages[path], { maxChars: 500000 - fullGuide.length - 2 }));
   await emit('/ai.txt', buildAiTxt(manifest, routes));
   await emit('/robots.txt', robots());
   const xml = (text) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
@@ -81,6 +92,5 @@ export async function generatePublicReadability(options) {
 
 function initialAtlas(people) {
   const rows = [...people].sort((a, b) => a.name.localeCompare(b.name)).slice(0, 48);
-  const factor = (value) => typeof value === 'number' ? value > 0 ? `+${value}` : String(value) : '—';
-  return '\n\n## Initial unfiltered atlas\n\n' + rows.map((person) => `### [${person.name}](/person/${encodeURIComponent(person.person_id)}/)\n\n${person.category || ''} · age ${person.age_at_milestone ?? '?'}\n\n${person.milestone_by_age_26 || ''}\n\nWhat they brought: ${factor(person.personal_endowment_score)}; what they were handed: ${factor(person.inherited_leverage_score)}; what surrounded them: ${factor(person.catalytic_ecosystem_score)}; outcome reach: ${person.success_tier === 1 ? 'Extreme public outlier' : person.success_tier === 2 ? 'Field-leading' : 'Professionally distinctive'}.\n`).join('\n') + `\nShowing the initial 48 of ${people.length} public profiles; the [catalog](/api/md/_catalog) lists every profile. Filters and worksheet inputs remain local browser state.\n`;
+  return '\n\n## Initial unfiltered atlas\n\n' + rows.map((person) => `### [${person.name}](/person/${encodeURIComponent(person.person_id)}/)\n\n${person.category || ''}\n\n${person.milestone_by_age_26 || ''}\n`).join('\n') + `\nShowing the initial 48 of ${people.length} public profiles; the [catalog](/api/md/_catalog) lists every profile. Filters and worksheet inputs remain local browser state.\n`;
 }

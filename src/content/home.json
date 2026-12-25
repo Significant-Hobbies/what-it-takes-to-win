@@ -1,29 +1,29 @@
 {
   "template": "gallery",
   "page": {
-    "title": "Paths — Same age. Different starting lines.",
-    "description": "Feel behind? Explore real lives, unequal starting points, work and randomness—without turning someone else’s outcome into a verdict on yours.",
+    "title": "Paths — I collect people.",
+    "description": "Explore their lives so you can stop judging yours. Discover the people, practice and chance behind a breakthrough.",
     "theme": "gallery",
     "mode": "dark",
     "motion": false,
     "canonical": "https://paths.significanthobbies.com/",
     "robots": "index,follow",
     "tokens": {
-      "--brand": "#e9e6b9",
-      "--brand-foreground": "#14251f",
-      "--brand-soft": "#324c40",
-      "--brand-ink": "#e9e6b9",
-      "--background": "#14251f",
-      "--foreground": "#e9e6b9",
-      "--card": "#233c32",
-      "--card-foreground": "#e9e6b9",
-      "--muted": "#233c32",
-      "--muted-foreground": "#d2e2e5",
-      "--surface": "#233c32",
-      "--border": "#607460",
-      "--accent": "#324c40",
-      "--accent-foreground": "#e9e6b9",
-      "--ring": "#e7ac95"
+      "--brand": "#f8f2e7",
+      "--brand-foreground": "#000000",
+      "--brand-soft": "#492724",
+      "--brand-ink": "#f8f2e7",
+      "--background": "#000000",
+      "--foreground": "#f8f2e7",
+      "--card": "#171411",
+      "--card-foreground": "#f8f2e7",
+      "--muted": "#171411",
+      "--muted-foreground": "#c4bcb1",
+      "--surface": "#171411",
+      "--border": "#473c36",
+      "--accent": "#492724",
+      "--accent-foreground": "#f8f2e7",
+      "--ring": "#ef9285"
     },
     "og": {
       "type": "website",
@@ -40,22 +40,19 @@
   "frame": "none",
   "nav": [],
   "hero": {
-    "eyebrow": "For anyone who has ever felt behind",
-    "title": "same age. different *starting lines.*",
-    "lede": "Paths explores the work, advantages and accidents behind a life. The parts a comparison leaves out.",
+    "title": "Who filled *the jug?*",
+    "lede": "A king and a peasant both water the flowers. You arrive just in time to see them pour.",
     "primary": {
       "label": "see what came before",
       "href": "#the-start"
     },
-    "image": "/images/prepared-garden.svg",
-    "note": "An illustration of the essay’s metaphor"
+    "image": "/collection/jug.webp"
   },
   "sections": [
     {
       "kind": "statement",
       "id": "the-start",
       "title": "the task is the same. *the starting line isn’t.*",
-      "lede": "A king and a peasant both water the flowers. Only one arrives with the jug already filled.",
       "rows": [
         {
           "title": "the king",
@@ -266,7 +263,7 @@
     {
       "kind": "statement",
       "id": "essays",
-      "title": "the letter *behind Paths.*",
+      "title": "the stories *behind Paths.*",
       "rows": [
         {
           "title": "who filled the king’s jug?",
@@ -283,12 +280,12 @@
     "id": "the-boundary",
     "title": "you can want more. *you don’t have to be behind.*",
     "primary": {
-      "label": "read the letter behind Paths",
-      "href": "/essays/everyone-has-lost-their-marbles/"
+      "label": "Explore the archive →",
+      "href": "/explore/"
     },
     "note": "You didn’t choose every condition. You don’t have to earn the right to stop comparing. Keep your ambition, change it, or let some of it go. Meaningful work, security, relationships and a life you enjoy are not consolation prizes. No answer to submit. No score to improve.",
-    "image": "/images/prepared-garden.svg",
-    "credit": "Original illustration for Paths"
+    "image": "/collection/marbles.webp",
+    "credit": "Paths"
   },
   "footer": {
     "catalogId": "what-it-takes-to-win",

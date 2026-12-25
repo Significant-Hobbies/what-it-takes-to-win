@@ -1,10 +1,12 @@
 ---
+import ProfileIntro from "../../components/ProfileIntro.astro";
 import { relatedProfiles } from "../../lib/related-profiles.mjs";
 import Base from "../../layouts/Base.astro";
 import peopleData from "../../data/people.json";
-import { featuredPaths } from "../../data/documentary.mjs";
+import { collectionArt, stories } from "../../data/collection";
+import LifeYears from "../../components/LifeYears.astro";
 import LifeStory from "../../components/LifeStory.astro";
-import "../../styles/documentary.css";
+
 import {
   ADVANTAGE_FIELDS,
   CONDITION_FACTOR_MAX,
@@ -31,7 +33,7 @@ export function getStaticPaths() {
 
 const people = peopleData as OutcomePerson[];
 const p = people.find((person) => person.person_id === Astro.params.id)!;
-const featured = featuredPaths.find(person => person.id === p.person_id);
+const featured = stories.find(person => person.id === p.person_id);
 const path = buildPersonPath(p, people);
 const conditionFactors = getConditionFactors(p);
 const reachBand = getReachBand(p);
@@ -119,52 +121,40 @@ const structuredData = {
   title={title}
   description={description}
   structuredData={structuredData}
-  mainClass={featured ? "documentary-main" : "person-main"}
+  mainClass="person-main"
 >
-  <div class:list={{ documentary: Boolean(featured) }}>
-  <div class:list={{ "doc-width": Boolean(featured), "documentary-profile": Boolean(featured) }}>
-    {featured && <>
-      <nav class="profile-return" aria-label="Return to journey"><a href={`/#life-${featured.id}`}>← Back to this life in the journey</a><a href="/explore/">Explore the archive →</a></nav>
-      <p class="doc-eyebrow">A documented life / {featured.place}</p>
-      <h1>{featured.name}</h1>
-      <p class="profile-deck">{featured.opening}</p>
-      <LifeStory person={featured} />
-      <div class="profile-sources"><p>These selected moments use the same sources as the main journey. They are not a complete biography.</p><a href={`/contribute/?task=edit&person=${encodeURIComponent(p.name)}&profile=${encodeURIComponent(personUrl)}`}>Propose a correction →</a></div>
-      <a class="doc-next" href="/#the-sequence">Continue the journey: the world moves <span aria-hidden="true">→</span></a>
-    </>}
-  <details class="archive-record" open={!featured}>
-    <summary hidden={!featured}>Full archive record, chronology & research annotations</summary>
-  <section class="person-detail">
-    <p class="person-back">
-      <a href="/explore/">← back to explore</a>
-    </p>
-    <header class="person-profile-header">
-      <p class="eyebrow">Documented path</p>
+  {featured && <LifeStory person={featured} />}
+  {!featured && <article class="biography">
+    <a href="/explore/">← All lives</a>
+    <ProfileIntro person={p}>
+      <p class="eyebrow">{p.category}</p>
       <h1>{p.name}</h1>
-      <div class="cat">
-        {p.cohort_group} · {p.category} · milestone at age {p.age_at_milestone} ·
-        <a href="/insights/#broader-success">{reachBand.label}</a>
-      </div>
-
-      <div class="milestone-box">
-        <div class="label">{answer?.question ?? `Selected age-relative milestone · age ${p.age_at_milestone}`}</div>
-        <div class="text">{description}</div>
-        {answer && <p class="person-contribution-link">
-          {answer.sources.map(({ label, href }, index) => (
-            <>{index > 0 && " · "}<a href={href}>{label}</a></>
-          ))}
-        </p>}
-      </div>
-
-      <p class="summary">
-        {p.early_history_summary}
-        {answer && <><br /><a href={`/person/${answer.next}/`}>{answer.link} →</a></>}
-      </p>
-      <p class="person-contribution-link">
-        <a href={`/contribute/?task=edit&person=${encodeURIComponent(p.name)}&profile=${encodeURIComponent(personUrl)}`}>
-          Spot something wrong? Propose an edit →
-        </a>
-      </p>
+      <p class="opening">{p.early_history_summary || description}</p>
+    </ProfileIntro>
+    {answer && <header class="person-profile-header">
+      <h2>{answer.question}</h2>
+      <p>{description}</p>
+      <p>{answer.sources.map(({ label, href }, index) => (
+        <>{index > 0 && " · "}<a href={href}>{label}</a></>
+      ))}</p>
+      <a href={`/person/${answer.next}/`}>{answer.link} →</a>
+    </header>}
+    <LifeYears steps={p.trajectory} />
+  </article>}
+  <nav class="life-links" aria-label="Read further">
+    <a href={`/am-i-the-next/${p.person_id}/`}>What can you take from this life? →</a>
+    <a href={`/contribute/?task=edit&person=${encodeURIComponent(p.name)}&profile=${encodeURIComponent(personUrl)}`}>Propose a correction →</a>
+  </nav>
+  <details class="archive-record">
+    <summary>Research notes and scores</summary>
+  <section class="person-detail">
+    <header>
+      <p>{p.cohort_group} · {p.category} · <a href="/insights/#broader-success">{reachBand.label}</a></p>
+      {!answer && <p>Age {p.age_at_milestone} · {description}</p>}
+      {featured && <>
+        <p>{p.early_history_summary}</p>
+        <LifeYears steps={p.trajectory} />
+      </>}
     </header>
     <aside class="person-reading-boundary">
       <strong>Do not ask whether you are the next {p.name}.</strong>
@@ -201,11 +191,8 @@ const structuredData = {
         <p class="eyebrow">Where the conditions came from</p>
         <h2>Three sources, read side by side</h2>
         <p>
-          Each is placed on a &minus;1 to {CONDITION_FACTOR_MAX} scale from documented
-          evidence, and the three are never added together. A combined total would
-          rank {p.name}{" "}against other people. Held apart, they explain why this
-          path ran differently from another one&mdash;which is the only comparison
-          this project supports.
+          Scores run from &minus;1 to {CONDITION_FACTOR_MAX}. The three are never added together.
+          Each describes one part of {p.name}’s circumstances.
         </p>
       </div>
       <div class="condition-factor-grid">
@@ -271,7 +258,7 @@ const structuredData = {
     </section>
 
     <details class="research-detail">
-      <summary>Open the legacy 22-field research annotation</summary>
+      <summary>How the 22 scores break down</summary>
       <div class="research-detail-body">
 
     <div class="section-title">How this path compounded</div>
@@ -367,25 +354,6 @@ const structuredData = {
       {" "}starting advantage and {path.tierLeverageMean.toFixed(1)} / {SCORE_FAMILIES.leverage.max}
       {" "}leverage. Similar scores appear in other tiers, so these figures describe positioning—not a cause.
     </div>
-      </div>
-    </details>
-
-    {Array.isArray(p.trajectory) && p.trajectory.length > 0 && (
-      <>
-        <div class="section-title">Trajectory</div>
-        <div class="card">
-          <ol class="trajectory" style="margin:0;padding-left:20px;font-size:14px;">
-            {p.trajectory.map((t) => (
-              <li style="margin-bottom:10px;">
-                <span style="font-family:var(--mono);color:var(--accent);font-size:12px;">{t.year}{t.age != null && ` · age ${t.age}`}</span>
-                {t.title && <div style="color:var(--text);font-weight:500;font-size:13px;margin-top:2px;">{t.title}</div>}
-                {t.description && <div style="color:var(--text-dim);">{t.description}</div>}
-              </li>
-            ))}
-          </ol>
-        </div>
-      </>
-    )}
 
     <div class="grid grid-3" style="margin-bottom:8px;">
       <div class="stat">
@@ -431,6 +399,9 @@ const structuredData = {
       ))}
     </div>
 
+      </div>
+    </details>
+
     <div class="grid grid-2" style="margin-top:24px;">
       <div class="card">
         <h3>Family context</h3>
@@ -457,33 +428,24 @@ const structuredData = {
       </p>
     </div>
 
-    <div class="section-title">Sources</div>
-    <div class="card">
-      <ul class="source-list" style="margin:0;padding-left:20px;font-size:14px;">
-        {p.source_urls.map((u) => <li><a href={u} target="_blank" rel="noopener">{u}</a></li>)}
-      </ul>
-    </div>
-
-    {related.length > 0 && (
-      <>
-        <div class="section-title">Related — same primary engine</div>
-        <div class="person-grid">
-          {related.map((r) => (
-            <a class="person-card" href={`/person/${r.person_id}/`}>
-              <div class="name">{r.name}</div>
-              <div class="cat">{r.category} · age {r.age_at_milestone}</div>
-              <div class="milestone">{r.milestone_by_age_26}</div>
-              <div class="scores">
-                <span class="score-pill">Leverage <strong>{r.total_leverage_score}/{SCORE_FAMILIES.leverage.max}</strong></span>
-                <span class="score-pill">T{r.success_tier}</span>
-              </div>
-            </a>
-          ))}
-        </div>
-      </>
-    )}
   </section>
   </details>
-  </div>
-  </div>
+  <details class="archive-record">
+    <summary>Sources ({p.source_urls.length})</summary>
+      <ol class="source-list">
+        {p.source_urls.map((u) => <li><a href={u} target="_blank" rel="noopener"><strong>{u.split("/")[2]}</strong> ↗<span>{u}</span></a></li>)}
+      </ol>
+  </details>
+  {related.length > 0 && (
+    <section class="story-list">
+      <h2>Read another life</h2>
+      {related.slice(0, 3).map((r) => (
+        <a class="story-line" href={`/person/${r.person_id}/`}>
+          <img src={`/collection/${collectionArt(r)}.webp`} width="68" height="102" loading="lazy" alt="" />
+          <div><strong>{r.name}</strong><small>{r.category} · Age {r.age_at_milestone}</small></div>
+          <i aria-hidden="true">→</i>
+        </a>
+      ))}
+    </section>
+  )}
 </Base>

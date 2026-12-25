@@ -1,3 +1,4 @@
+import { portraitEntries } from "../data/portraits.mjs";
 // Regenerate the dataset figures quoted in README.md and PROJECT_STATUS.md
 // from the published dataset itself.
 //
@@ -99,7 +100,7 @@ const CORE_SURFACES = 12; // Eleven core pages plus the changelog.
 const ESSAY_URLS = 1 + (await readdir(path.join(root, "src", "pages", "essays")))
   .filter((file) => file.endsWith(".md")).length;
 const luckUrls = 1 + luckCases.length;
-const sitemapUrls = CORE_SURFACES + ESSAY_URLS + luckUrls + turningPoints.length + total + indexable + publishedFirstProofRecords.length;
+const sitemapUrls = CORE_SURFACES + ESSAY_URLS + luckUrls + turningPoints.length + total + portraitEntries.length + indexable + publishedFirstProofRecords.length;
 
 const cohortLine = tally((person) => person.cohort_group)
   .map(([label, value]) => `${label} ${number(value)}`)

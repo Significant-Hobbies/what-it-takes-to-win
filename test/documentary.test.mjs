@@ -72,12 +72,13 @@ test("homepage excerpts link to preserved full profile chronologies", () => {
     assert.ok(content.footer.links.some(link => link.href === `/person/${person.id}/` && /the full life & its sources/.test(link.label)));
   }
   assert.match(profile, /<LifeStory person=\{featured\}/);
-  assert.match(profile, /class="archive-record" open=\{!featured\}/);
+  assert.match(profile, /<LifeYears steps=[\s\S]*<details class="archive-record">/);
+  assert.match(profile, /<LifeStory[\s\S]*Research notes and scores[\s\S]*<summary>Sources/);
   assert.match(component, /<ol class="life-timeline"/);
   assert.match(component, /person.steps.map/);
   assert.match(component, /\{step.text\}/);
-  assert.match(component, /step.source \?\? person.source/);
-  assert.doesNotMatch(component, /<details|<summary|<button|<script|What to notice|Then what happened/);
+  assert.match(component, /person.source/);
+  assert.doesNotMatch(component, /<button|<script|What to notice|Then what happened/);
 });
 
 test("the metaphor compares both routes and labels its limits", () => {

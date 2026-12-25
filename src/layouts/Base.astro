@@ -4,6 +4,7 @@ import { markdownPathFor } from '../lib/agent-surfaces/http.mjs';
 import { identity } from "../lib/readability.mjs";
 import "../styles/exhibit-finish.css";
 import "../styles/field-atlas.css";
+import "../styles/reading.css";
 import Clarity from "../components/Clarity.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import StudioFooter from "../components/StudioFooter.astro";
@@ -28,6 +29,7 @@ const currentPath = Astro.url.pathname;
 <!doctype html>
 <html lang="en">
   <head>
+    <style is:inline media="(prefers-reduced-motion: no-preference)">@view-transition { navigation: auto; }</style>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>{pageTitle}</title>
@@ -35,8 +37,8 @@ const currentPath = Astro.url.pathname;
     <meta name="robots" content={robots} />
     {!robots.includes("noindex") && <meta name="ai-summary" content={description} />}
     {!robots.includes("noindex") && canonicalUrl && <link rel="alternate" type="text/markdown" href={identity.url + markdownPathFor(new URL(canonicalUrl).pathname)} />}
-    <meta name="theme-color" content="#eef0e7" />
-    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="color-scheme" content="dark" />
     {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={identity.name} />
@@ -65,7 +67,7 @@ const currentPath = Astro.url.pathname;
       data-vitals
     ></script>
   </head>
-  <body>
+  <body class="paths-interior" data-section={currentPath.split("/")[1]}>
     <a class="skip-link" href="#main-content">Skip to content</a>
     <SiteHeader />
     <main id="main-content" class:list={["container", mainClass]} tabindex="-1">

@@ -82,10 +82,10 @@ const TIER_OFFSETS: Record<number, [number, number]> = {
   4: [0.16, -0.16],
 };
 const TIER_COLORS: Record<number, string> = {
-  1: "#879cff",
-  2: "#77cdb8",
+  1: "#e28273",
+  2: "#8eb9b0",
   3: "#d5af68",
-  4: "#8f98aa",
+  4: "#b8ada3",
 };
 const overlapBuckets = new Map<string, {
   tier: number;
@@ -158,16 +158,37 @@ const overlapChartData = {
   title="Evidence Room — Look Sideways"
   description="Evidence for why comparison breaks: what people brought, what they were handed, what surrounded them, perseverance, luck, and divergent outcomes."
 >
-  <section class="hero insight-hero">
-    <p class="eyebrow">The evidence room</p>
-    <h1>Keep asking the same three questions.</h1>
-    <p class="lede">
-      What did they bring? What were they handed? What surrounded them? Then inspect the repeated
-      work, sequence, and unchosen openings. Evidence can explain a path without turning it into your forecast.
-    </p>
-    <div class="hero-actions">
-      <a class="btn-link btn-link-primary" href="#broader-success">See the broader success band</a>
-      <a class="btn-link" href="/explore/">Study individual paths</a>
+  <section class="moments" aria-labelledby="clarity-check-heading" data-clarity-contract="comprehension-check">
+    <header>
+      <p class="eyebrow">Evidence</p>
+      <h1 id="clarity-check-heading">What can a life tell you?</h1>
+      <img src="/collection/archive.webp" alt="" width="980" height="980" />
+    </header>
+    <div class="questions">
+      <details>
+        <summary>Why is direct comparison incomplete?</summary>
+        <p>Getting a computer at thirteen is one thing. Getting it at a school where you meet your future cofounder is another. <a href="#comparison-breaks-heading">See what a comparison misses →</a></p>
+      </details>
+      <details>
+        <summary>Can I test a specific comparison?</summary>
+        <p>Start with one moment. Which parts could you practise, and which depended on who happened to be there? <a href="/compare/">Choose a moment →</a></p>
+      </details>
+      <details>
+        <summary>Where does luck fit?</summary>
+        <p>A chance meeting can change how years of practice pay off. We can describe the meeting. We can’t count every time it never happened. <a href="#luck-heading">Read about luck →</a></p>
+      </details>
+      <details>
+        <summary>Where did the visible advantages come from?</summary>
+        <p>Look at what a person brought, what others handed them and what was available nearby. <a href="#minute-answer-heading">Explore the three sources →</a></p>
+      </details>
+      <details>
+        <summary>Why do superficially similar profiles diverge?</summary>
+        <p>Two people can have the same resources at different times. A scholarship before a deadline can do something the same money a year later cannot. <a href="#counterexamples-heading">Read paired stories →</a></p>
+      </details>
+      <details>
+        <summary>What percentile is this person—and how many people were far from them?</summary>
+        <p>These {people.length.toLocaleString()} paths only include people who reached a milestone. We don’t know how many others tried, so we can’t calculate a population percentile. <a href="#distribution-heading">See who gets counted →</a></p>
+      </details>
     </div>
   </section>
 
@@ -606,31 +627,23 @@ const overlapChartData = {
 
   <section aria-labelledby="tiers-heading" data-clarity-contract="tier-definitions">
     <div class="section-heading">
-      <p class="eyebrow">The outcome ladder</p>
-      <h2 id="tiers-heading">What the tiers actually mean</h2>
-      <p>
-        The early milestone determines who enters this dataset; the tier separately summarizes
-        documented career recognition through the data cutoff. It is an editorial band, not a
-        calculation from advantage or leverage scores.
-      </p>
+      <h2 id="tiers-heading">How far did their work reach?</h2>
+      <p>An early milestone earns a place in the archive. Editors assign tiers separately, using documented career recognition up to the data cutoff. Advantage scores play no part.</p>
     </div>
     <div class="tier-grid">
       {summary.tiers.map((tier) => (
         <article id={`tier-${tier.tier}`} class={`tier-card tier-${tier.tier}`}>
-          <div class="tier-card-top">
-            <span class="tier-badge">T{tier.tier}</span>
-            <span class="tier-count">{tier.count.toLocaleString()} people · {tier.share.toFixed(1)}%</span>
-          </div>
+          <span class="tier-badge">T{tier.tier}</span>
           <h3>{tier.name}</h3>
-          <strong>{tier.short}</strong>
-          <p>{tier.description}</p>
+          <span class="tier-count">{tier.count.toLocaleString()} people · {tier.share.toFixed(1)}%</span>
+          <p>{tier.short}</p>
         </article>
       ))}
     </div>
   </section>
 
   <details class="research-detail">
-    <summary>Open the legacy score-overlap analysis</summary>
+    <summary>How scores overlap across tiers</summary>
   <section aria-labelledby="gradient-heading" data-clarity-contract="gradient-and-overlap">
     <div class="section-heading">
       <p class="eyebrow">What the dataset observes</p>
@@ -723,19 +736,19 @@ const overlapChartData = {
             },
           };
           const axisStyle = {
-            axisLine: { lineStyle: { color: "#323a4d" } },
+            axisLine: { lineStyle: { color: "#564b43" } },
             axisTick: { show: false },
-            axisLabel: { color: "#9aa3b2", fontSize: 10 },
-            splitLine: { lineStyle: { color: "#1c2230" } },
+            axisLabel: { color: "#c4bcb1", fontSize: 10 },
+            splitLine: { lineStyle: { color: "#342e29" } },
           };
           const makeScatterOption = () => ({
             ...sharedOption,
             color: chartData.series.map((series) => series.color),
             tooltip: {
               trigger: "item",
-              backgroundColor: "#161b27",
-              borderColor: "#323a4d",
-              textStyle: { color: "#e6e9ef", fontSize: 12 },
+              backgroundColor: "#181411",
+              borderColor: "#564b43",
+              textStyle: { color: "#f8f2e7", fontSize: 12 },
               formatter: (params) => {
                 const point = params.data;
                 const tier = chartData.series[params.seriesIndex];
@@ -756,7 +769,7 @@ const overlapChartData = {
               name: "Starting advantage →",
               nameLocation: "middle",
               nameGap: 38,
-              nameTextStyle: { color: "#9aa3b2", fontSize: 11, fontWeight: 600 },
+              nameTextStyle: { color: "#c4bcb1", fontSize: 11, fontWeight: 600 },
               ...axisStyle,
             },
             yAxis: {
@@ -767,7 +780,7 @@ const overlapChartData = {
               name: "Built / converted leverage →",
               nameLocation: "middle",
               nameGap: 42,
-              nameTextStyle: { color: "#9aa3b2", fontSize: 11, fontWeight: 600 },
+              nameTextStyle: { color: "#c4bcb1", fontSize: 11, fontWeight: 600 },
               ...axisStyle,
             },
             series: chartData.series.map((tier) => ({
@@ -778,12 +791,12 @@ const overlapChartData = {
               itemStyle: {
                 color: tier.color,
                 opacity: 0.72,
-                borderColor: "#0b0d12",
+                borderColor: "#000000",
                 borderWidth: 1,
               },
               emphasis: {
                 scale: 1.2,
-                itemStyle: { opacity: 1, borderColor: "#e6e9ef" },
+                itemStyle: { opacity: 1, borderColor: "#f8f2e7" },
               },
             })),
           });
@@ -791,9 +804,9 @@ const overlapChartData = {
             ...sharedOption,
             tooltip: {
               trigger: "item",
-              backgroundColor: "#161b27",
-              borderColor: "#323a4d",
-              textStyle: { color: "#e6e9ef", fontSize: 12 },
+              backgroundColor: "#181411",
+              borderColor: "#564b43",
+              textStyle: { color: "#f8f2e7", fontSize: 12 },
               formatter: (params) => {
                 const point = params.data;
                 return [
@@ -811,7 +824,7 @@ const overlapChartData = {
               name: "Starting advantage →",
               nameLocation: "middle",
               nameGap: 34,
-              nameTextStyle: { color: "#9aa3b2", fontSize: 11, fontWeight: 600 },
+              nameTextStyle: { color: "#c4bcb1", fontSize: 11, fontWeight: 600 },
               ...axisStyle,
               axisLabel: {
                 ...axisStyle.axisLabel,
@@ -825,7 +838,7 @@ const overlapChartData = {
               name: "Built / converted leverage →",
               nameLocation: "middle",
               nameGap: 38,
-              nameTextStyle: { color: "#9aa3b2", fontSize: 11, fontWeight: 600 },
+              nameTextStyle: { color: "#c4bcb1", fontSize: 11, fontWeight: 600 },
               ...axisStyle,
               axisLabel: {
                 ...axisStyle.axisLabel,
@@ -843,19 +856,19 @@ const overlapChartData = {
               itemHeight: 8,
               itemGap: 8,
               selectedMode: false,
-              textStyle: { color: "#9aa3b2", fontSize: 10 },
+              textStyle: { color: "#c4bcb1", fontSize: 10 },
               pieces: [
-                { value: 1, label: "1 tier", color: "#283449" },
-                { value: 2, label: "2", color: "#536ba0" },
-                { value: 3, label: "3", color: "#77a6c8" },
+                { value: 1, label: "1 tier", color: "#462626" },
+                { value: 2, label: "2", color: "#874541" },
+                { value: 3, label: "3", color: "#ca7263" },
                 { value: 4, label: "4 tiers", color: "#9fd8c6" },
               ],
             },
             series: [{
               type: "heatmap",
               data: chartData.cells,
-              itemStyle: { borderColor: "#0b0d12", borderWidth: 1 },
-              emphasis: { itemStyle: { borderColor: "#e6e9ef", borderWidth: 2 } },
+              itemStyle: { borderColor: "#000000", borderWidth: 1 },
+              emphasis: { itemStyle: { borderColor: "#f8f2e7", borderWidth: 2 } },
             }],
           });
           const chart = initChart("chart-overlap", mobileQuery.matches ? makeHeatmapOption() : makeScatterOption());
@@ -971,59 +984,15 @@ const overlapChartData = {
   </section>
   </details>
 
-  <section class="grid grid-2 interpretation-grid" aria-label="Interpretation boundaries">
-    <article class="card">
-      <h3>What this supports</h3>
-      <ul class="clean-list">
-        <li>Seeing which conditions repeatedly accompany early breakthroughs.</li>
-        <li>Separating what a person brought, what they were handed, and what surrounded them.</li>
-        <li>Seeing how perseverance, sequence, and luck redirect superficially similar paths.</li>
-        <li>Finding mechanisms worth investigating without turning a person into a template.</li>
-      </ul>
+  <section class="evidence-limits" aria-label="Interpretation boundaries">
+    <article>
+      <h3>What we can see</h3>
+      <p>We can trace the work, help and chance encounters behind a breakthrough, then look for patterns across lives.</p>
     </article>
-    <article class="card">
-      <h3>What this cannot establish</h3>
-      <ul class="clean-list">
-        <li>That a score caused a person’s success.</li>
-        <li>That someone with the same profile will reach the same outcome.</li>
-        <li>How often similarly advantaged people failed—the dataset has no control group.</li>
-        <li>Whether a person’s undocumented advantage was genuinely absent.</li>
-      </ul>
+    <article>
+      <h3>What stays out of sight</h3>
+      <p>We lack a comparison group of people who had similar starts and missed the milestone. Scores alone can’t explain a result or predict yours. Some advantages go unrecorded.</p>
     </article>
-  </section>
-
-  <section aria-labelledby="clarity-check-heading" data-clarity-contract="comprehension-check">
-    <div class="section-heading">
-      <p class="eyebrow">Check your interpretation</p>
-      <h2 id="clarity-check-heading">Six questions the project must answer clearly</h2>
-      <p>If these answers are not obvious, the product has failed its clarity contract.</p>
-    </div>
-    <div class="clarity-questions">
-      <details>
-        <summary>Why is direct comparison incomplete?</summary>
-        <p>Totals hide composition, provenance, sequence, and luck. Even a close person-specific match is only surface resemblance—not the probability of reproducing someone’s outcome.</p>
-      </details>
-      <details>
-        <summary>Can I test a specific comparison?</summary>
-        <p>Yes. Every published profile can be read through the same three sources, documented perseverance, sequence, and luck. The exercise dismantles the identity comparison instead of producing a resemblance score.</p>
-      </details>
-      <details>
-        <summary>Where does luck fit?</summary>
-        <p>Across every stage. Structural luck, encounters, events, and outcome variance can redirect the path. Luck remains explicit but unscored because the dataset has no failed control group and cannot recover counterfactuals.</p>
-      </details>
-      <details>
-        <summary>Where did the visible advantages come from?</summary>
-        <p>Every profile starts with the same three layers: what the person brought, what they were handed, and what surrounded them. Detailed capability provenance remains available as secondary research evidence.</p>
-      </details>
-      <details>
-        <summary>Why do superficially similar profiles diverge?</summary>
-        <p>They can share totals but differ in which ingredients compose them, how those ingredients arose, the order of events, and unobserved luck. The counterexample pairs above make that divergence concrete.</p>
-      </details>
-      <details>
-        <summary>What percentile is this person—and how many people were far from them?</summary>
-        <p>Each person page shows a qualitative reach band inside this {people.length.toLocaleString()}-path archive. It does not claim a population percentile or estimate how many similar people failed, because the relevant field denominator and failed control group are absent.</p>
-      </details>
-    </div>
   </section>
 
   <script is:inline defer src="/comprehension-events.js"></script>

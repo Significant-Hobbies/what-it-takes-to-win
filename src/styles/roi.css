@@ -102,7 +102,7 @@
 }
 
 .roi-definition {
-  background: #0e121a;
+  background: #151311;
   border: 1px solid var(--border);
   border-radius: var(--radius);
 }
@@ -149,7 +149,7 @@
 
 .roi-ledger,
 .roi-proof {
-  background: #10141d;
+  background: #181412;
   border: 1px solid var(--border);
   border-radius: var(--radius);
 }
@@ -164,7 +164,7 @@
 }
 
 .roi-frame-section {
-  background: #111723;
+  background: #161311;
 }
 
 .roi-section-heading {
@@ -395,7 +395,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 16px clamp(24px, 4vw, 38px);
-  background: #0d1119;
+  background: #151311;
 }
 
 .roi-ledger-footer p {
@@ -753,7 +753,7 @@
   align-items: center;
   margin-top: clamp(70px, 10vw, 120px);
   padding: clamp(34px, 6vw, 64px);
-  background: #0e121a;
+  background: #151311;
   border: 1px solid var(--border);
   border-radius: var(--radius);
 }

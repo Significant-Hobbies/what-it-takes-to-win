@@ -78,3 +78,36 @@ test('authored worksheet and interpretation constraints survive full source rend
     assert.equal(group.includes('Disallow: /first-proof/research'), training);
   }
 });
+
+test('Paths home keeps each anonymous figure connected to its story and public source', async () => {
+  const html = await readFile(join(dist, 'index.html'), 'utf8');
+  const figures = [...html.matchAll(/<a class="figure" href="(\/person\/[^"]+\/)">([\s\S]*?)<\/a>/g)];
+  assert.ok(figures.length >= 10);
+  assert.equal(new Set(figures.map(([, path]) => path)).size, figures.length);
+  for (const [, path, card] of figures) {
+    const art = card.match(/src="(\/collection\/[^"]+.webp)"/)?.[1];
+    assert.ok(art);
+    await access(join(dist, art));
+    const profile = await readFile(join(dist, path, 'index.html'), 'utf8');
+    const story = profile.split('data-life-story')[1]?.split('</article>')[0];
+    assert.ok(story?.includes(art), path);
+    const name = story.match(/<h1[^>]*>([^<]+)/)?.[1];
+    assert.ok(name && !card.includes(name), path);
+    assert.match(story, /href="https:\/\//);
+    assert.match(story, /Next life/);
+  }
+});
+
+test('the former Patti Tani essay and Markdown URLs lead to the canonical portrait', async () => {
+  const redirects = (await readFile(join(dist, '_redirects'), 'utf8')).split('\n');
+  const profile = routes.find(route => route.path === '/person/patti-tani/');
+  assert.ok(profile);
+  for (const path of ['/essays/patti-tani', '/essays/patti-tani/']) {
+    assert.ok(redirects.includes(`${path} ${profile.path} 301`));
+  }
+  for (const path of ['/essays/patti-tani.md', '/api/md/essays/patti-tani', '/api/md/essays/patti-tani/']) {
+    assert.ok(redirects.includes(`${path} ${new URL(profile.md).pathname} 301`));
+  }
+  assert.ok((await readFile(join(dist, 'llms.txt'), 'utf8')).includes(profile.md));
+  assert.ok((await readFile(join(dist, 'llms-full.txt'), 'utf8')).includes(profile.url));
+});
