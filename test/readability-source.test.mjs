@@ -33,7 +33,9 @@ test('public Astro source renderer follows data, essay metadata, components and 
     assert.match(featuredEssays, /Everyone Has Lost Their Marbles/);
     assert.match(featuredEssays, /Who Filled the King's Jug/);
     assert.doesNotMatch(featuredEssays, /AI-written/);
-    assert.equal(moreEssays.match(/AI-written/g)?.length, 16);
+    assert.equal(moreEssays.match(/AI-written/g)?.length, 17);
+    assert.match(moreEssays, /Patti Tani/);
+    await renderer.render('src/pages/explore/index.astro', '/explore/');
     const point = turningPoints[0];
     const turning = await renderer.render('src/pages/turning-points/[id].astro', `/turning-points/${point.id}/`, { point });
     assert.ok(turning.body.includes(point.limit));

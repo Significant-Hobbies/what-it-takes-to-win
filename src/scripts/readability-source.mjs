@@ -87,7 +87,13 @@ export async function createSourceRenderer(root, origin) {
   return {
     async render(file, path, props = {}, content = '') {
       const module = await server.ssrLoadModule(prefix + resolve(root, file));
-      return module.default({ props, glob(pattern) { if (file !== 'src/pages/essays/index.astro' || pattern !== './*.md') throw new Error('Unregistered public source collection'); return essayModules; }, params: { id: decodeURIComponent(path.split('/').filter(Boolean).at(-1) || '') }, site: new URL(origin), url: new URL(path, origin), slots: { render: async () => content } });
+      return module.default({ props, glob(pattern) {
+        if (file === 'src/pages/essays/index.astro' && pattern === './*.md') return essayModules;
+        if (file === 'src/pages/explore/index.astro' && pattern === '../essays/*.md') {
+          return Object.fromEntries(Object.entries(essayModules).map(([key, value]) => [key.replace('./', '../essays/'), value]));
+        }
+        throw new Error('Unregistered public source collection');
+      }, params: { id: decodeURIComponent(path.split('/').filter(Boolean).at(-1) || '') }, site: new URL(origin), url: new URL(path, origin), slots: { render: async () => content } });
     },
     essayMetadata: (name) => essayModules['./' + name]?.frontmatter,
     close: () => server.close(),
