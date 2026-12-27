@@ -111,3 +111,21 @@ test('the former Patti Tani essay and Markdown URLs lead to the canonical portra
   assert.ok((await readFile(join(dist, 'llms.txt'), 'utf8')).includes(profile.md));
   assert.ok((await readFile(join(dist, 'llms-full.txt'), 'utf8')).includes(profile.url));
 });
+
+test('the bounded MCP index and profile exports agree with public canonical lives', async () => {
+  const root = join(dist, 'data/mcp/v1');
+  const raw = await readFile(join(root, 'index.json'), 'utf8');
+  assert.ok(Buffer.byteLength(raw) < 1000000);
+  const index = JSON.parse(raw);
+  const profiles = new Set(routes.filter(r => r.path.startsWith('/person/')).map(r => decodeURIComponent(r.path.split('/')[2])));
+  assert.equal(index.length, profiles.size);
+  for (const [id, name, field, cohort, age, audit, support, excerpt] of index) {
+    assert.ok(profiles.delete(id), id);
+    const life = JSON.parse(await readFile(join(root, 'life', id + '.json'), 'utf8'));
+    assert.deepEqual([life.id, life.name, life.field, life.cohort, life.age, life.audit, life.annotations?.earlyFamilyFinancialOrPlatformSupport ?? null],
+      [id, name, field, cohort, age, audit, support]);
+    assert.ok(life.milestone.startsWith(excerpt.replace(/…$/, '')));
+    assert.ok(life.sources.length && life.timeline.length);
+    if (['patti-tani', 'ananya-birla'].includes(id)) assert.equal(life.annotations, null);
+  }
+});
