@@ -159,3 +159,62 @@ test("a trusted first navigation waits for its named event without counting pass
   backups[0]();
   assert.deepEqual(navigations, [link.href]);
 });
+
+function archiveResearch({
+  from = "/explore/?q=private", path = "/person/example/", trusted = true,
+  hidden = false, prevented = false, open = true, visible = true, gpc = false,
+  tracker = true, throws = false,
+} = {}) {
+  const origin = "https://paths.significanthobbies.com";
+  const calls = [];
+  const timers = [];
+  const unexpected = () => assert.fail("must not send, schedule a tracker, or flush");
+  const window = {
+    addEventListener: () => undefined, innerHeight: 800,
+    appHealth: {
+      track: unexpected, flush: unexpected,
+      trackOnNextBatch: tracker ? (...args) => {
+        calls.push(args);
+        if (throws) throw new Error("unavailable");
+        return false;
+      } : undefined,
+    },
+  };
+  window.top = window;
+  const header = { getBoundingClientRect: () => ({ top: visible ? 150 : 900, height: 100, bottom: 250 }) };
+  const notes = { open: false, querySelector: () => header };
+  let activate;
+  const summary = { parentElement: notes, addEventListener(type, fn) { if (type === "click") activate = fn; } };
+  const document = {
+    currentScript: { dataset: {} }, visibilityState: "visible", referrer: new URL(from, origin).href,
+    querySelector: () => summary, addEventListener: () => undefined, createElement: unexpected,
+  };
+  const source = readFileSync(new URL("../public/app-health-log.js", import.meta.url), "utf8");
+  runInNewContext(source, {
+    window, document, location: new URL(path, origin), URL,
+    navigator: { globalPrivacyControl: gpc }, fetch: unexpected,
+    setTimeout: (fn) => timers.push(fn),
+  });
+  for (let index = 0; index < 2; index++) {
+    notes.open = false;
+    activate?.({ isTrusted: trusted, defaultPrevented: prevented });
+    notes.open = open;
+    if (hidden) document.visibilityState = "hidden";
+    for (const callback of timers.splice(0)) callback();
+  }
+  return calls;
+}
+
+test("only offers an archive research open once with no identifiers or fallback", () => {
+  assert.deepEqual(archiveResearch(), [["archive_research_opened"]]);
+  assert.deepEqual(archiveResearch({ throws: true }), [["archive_research_opened"]]);
+  assert.deepEqual(archiveResearch({ tracker: false }), []);
+});
+
+test("skips passive, failed, hidden, marked, opted-out and unrelated archive opens", () => {
+  for (const options of [
+    { trusted: false }, { hidden: true }, { prevented: true }, { open: false }, { visible: false },
+    { gpc: true }, { from: "/explore/?fleet_qa=1" }, { path: "/person/example/?fleet_internal=1" },
+    { from: "https://other.example/explore/" }, { from: "/" }, { path: "/roi/" },
+  ]) assert.deepEqual(archiveResearch(options), []);
+});
