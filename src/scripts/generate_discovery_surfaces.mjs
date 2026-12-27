@@ -1,3 +1,4 @@
+import { exportPaths } from "./paths-mcp.mjs";
 import { portraitEntries } from "../data/portraits.mjs";
 import { generatePublicReadability } from './public-readability.mjs';
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
@@ -809,4 +810,5 @@ console.log(
   `Generated discovery surfaces: ${canonicalRoutes.length} canonical URLs, ${people.length + portraitEntries.length + indexableComparisons.length + coreSurfaces.length + essays.length} Markdown mirrors, ${indexableComparisons.length} indexable comparisons`,
 );
 
+await exportPaths(dist, people);
 await generatePublicReadability({ root, dist, paths: canonicalRoutes, people, turningPoints, publishedFirstProofRecords });
