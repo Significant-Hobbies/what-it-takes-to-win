@@ -32,9 +32,47 @@
 .paths-end nav { display: grid; justify-items: start; }
 .colophon { grid-column: 1/-1; border-top: 1px solid var(--paths-rule); display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 18px; }
 .colophon p { margin: 0; }
-.colophon, .studio-links summary { font-size: 13px; color: #aea499; }
+.colophon { font-size: 13px; color: #aea499; }
 .studio-links { padding-bottom: 3rem; }
-.studio-links summary { cursor: pointer; padding: 12px 0; }
+.studio-links > summary {
+  cursor: pointer; padding: 24px 0; display: grid; grid-template-columns: auto 1fr auto;
+  align-items: center; gap: 6px 24px; color: var(--paths-ink); font: bold 22px/1.2 var(--display);
+}
+.studio-links > summary::-webkit-details-marker { display: none; }
+.studio-links > summary span { font: 14px/1.5 var(--paths-sans); color: var(--paths-muted); }
+.studio-links > summary::after { content: "+"; color: #edac98; font: 24px/1 var(--paths-sans); }
+.studio-links[open] > summary::after { content: "−"; }
+@media(max-width:680px) {
+  .studio-links > summary { grid-template-columns: 1fr auto; }
+  .studio-links > summary span { grid-column: 1; }
+  .studio-links > summary::after { grid-area: 1/2/3; }
+}
+.studio-links studio-footer[data-mode] footer[data-fleet-footer] {
+  --color-surface: #000;
+  --color-card: #100e0c;
+  --color-foreground: #f8f2e7;
+  --color-muted-foreground: #c4bcb1;
+  --color-border: #423a35;
+  background: #000;
+  padding-top: 12px;
+  font-family: var(--paths-sans);
+  > div { padding-inline: 0; }
+  > div > p { display: none; }
+  > div:first-child > div { gap: 40px; }
+  > div:last-child > div > nav {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px),1fr));
+    gap: 14px 28px; margin-top: 18px; font: 14px/1.5 var(--paths-sans);
+    a::first-letter { text-transform: uppercase; }
+  }
+  > div > form, > div > div > form {
+    background: transparent; border: none; border-radius: 0; box-shadow: none; padding: 0;
+  }
+  :is(.font-display,h2) { font-family: var(--display); text-transform: none; }
+  h2 { font-size: 28px; }
+  :is(button,textarea,input) { border-radius: 2px; }
+  [data-subscribe] button { background: var(--thread); color: var(--paths-ink); }
+  :is(textarea,input[type=email]) { background: #100e0c; border: 1px solid var(--paths-rule); }
+}
 @media(max-width:680px) {
   .paths-end { grid-template-columns: 1fr 1fr; gap: 2rem 1rem; }
   .colophon { display: block; }

@@ -25,6 +25,7 @@
   .life-years li > span { font: 400 clamp(.93rem,1.4vw,1.15rem)/1.5 var(--paths-sans); color: var(--paths-muted); }
   .story-line small { display: block; margin-top: 6px; font: 400 .86rem/1.4 var(--paths-sans); color: var(--paths-muted); }
   .life-years p { margin: 10px 0 0; font: 400 1.1rem/1.6 var(--paths-sans); color: var(--paths-muted); }
+  .life-years .life-background p { margin: 0; color: var(--paths-ink); }
   .life-links { padding-block: 26px; font: bold 1.5rem/1.2 var(--display); }
   .archive-record { border-top: 1px solid var(--paths-rule); margin-block: 0; padding: 0; }
   .archive-record > summary { padding-block: 20px; cursor: pointer; }
@@ -207,15 +208,26 @@
     .section-heading { margin: 0 0 26px; }
     .section-title, .condition-factors, .path-forces, .person-provenance-section { margin-top: 42px; }
     .section-title { font: bold 1.5rem/1.2 var(--display); text-transform: none; }
-    .condition-factor-grid { grid-template-columns: 1fr; }
+    .condition-factors { margin-top: 0; }
+    .condition-factor-grid { grid-template-columns: 1fr; row-gap: 38px; }
     .condition-factor {
-      display: grid; grid-template-columns: minmax(180px, 32%) 1fr;
+      display: grid; grid-template-columns: minmax(200px, 32%) 1fr;
       gap: 8px 36px; align-items: start;
       > * { margin: 0; }
-      h3 { font-size: 1.4rem; }
-      .condition-factor-question { grid-area: 1/2/3/3; color: var(--paths-ink); }
-      .condition-factor-summary { grid-area: 3/2/5/3; }
+      h3 { font: bold 1.45rem/1.15 var(--display); }
+      .condition-factor-summary { grid-area: 1/2/4/3; color: var(--paths-muted); }
+      .condition-factor-score { display: flex; align-items: baseline; gap: 12px; }
+      .condition-factor-score b { color: var(--paths-ink); font: italic 2rem/1 var(--display); }
+      .condition-factor-score span { font: 14px/1.4 var(--paths-sans); }
+      .condition-factor-axis {
+        display: flex; align-items: center; gap: 6px; height: 10px;
+        i { width: 22px; height: 3px; min-height: 0; padding: 0; border: none; background: var(--paths-rule); }
+        i.current { background: #eb8d79; }
+        span { display: none; }
+      }
     }
+    .condition-factor-note { margin-top: 32px; font: 14px/1.6 var(--paths-sans); }
+    .path-forces { margin-bottom: 32px; }
     :is(.condition-factor-summary, .condition-factor-question, .path-force-grid p, .card p, .path-step p, .provenance-row p) {
       font-size: 1rem; line-height: 1.55;
     }
@@ -226,7 +238,9 @@
     .provenance-row p { grid-column: 1/-1; }
     .provenance-signals { grid-column: 1/-1; }
     .score-bar-row { grid-template-columns: minmax(0, 1.6fr) minmax(50px, 1fr) auto; }
-    .research-detail { margin-block: 32px; }
+    .research-detail { margin-block: 0; }
+    .research-detail > summary { color: var(--accent); font-size: 1.2rem; }
+    .research-detail[open] { padding-bottom: 32px; }
     @media (max-width: 680px) {
       :is(.grid, .path-flow, .path-force-grid, .condition-factor, .provenance-row) { grid-template-columns: 1fr; }
       .condition-factor :is(.condition-factor-question, .condition-factor-summary) { grid-area: auto; }

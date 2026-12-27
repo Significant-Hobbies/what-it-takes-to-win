@@ -33,6 +33,10 @@ export function getStaticPaths() {
 
 const people = peopleData as OutcomePerson[];
 const p = people.find((person) => person.person_id === Astro.params.id)!;
+const startingPoint = p.starting_point?.trim();
+const background = (p.trajectory?.[0]?.age ?? 0) >= 18 && startingPoint &&
+  /^(born|grew up|raised|spent (his|her|their) childhood|attended (primary|secondary|high) school)\b/i.test(startingPoint) && startingPoint !== p.early_history_summary
+  ? startingPoint : undefined;
 const featured = stories.find(person => person.id === p.person_id);
 const path = buildPersonPath(p, people);
 const conditionFactors = getConditionFactors(p);
@@ -139,7 +143,7 @@ const structuredData = {
       ))}</p>
       <a href={`/person/${answer.next}/`}>{answer.link} →</a>
     </header>}
-    <LifeYears steps={p.trajectory} />
+    <LifeYears steps={p.trajectory} background={background} />
   </article>}
   <nav class="life-links" aria-label="Read further">
     <a href={`/am-i-the-next/${p.person_id}/`}>What can you take from this life? →</a>
@@ -148,57 +152,17 @@ const structuredData = {
   <details class="archive-record">
     <summary>Research notes and scores</summary>
   <section class="person-detail">
-    <header>
-      <p>{p.cohort_group} · {p.category} · <a href="/insights/#broader-success">{reachBand.label}</a></p>
-      {!answer && <p>Age {p.age_at_milestone} · {description}</p>}
-      {featured && <>
-        <p>{p.early_history_summary}</p>
-        <LifeYears steps={p.trajectory} />
-      </>}
-    </header>
-    <aside class="person-reading-boundary">
-      <strong>Do not ask whether you are the next {p.name}.</strong>
-      <span>Ask what this path reveals about conditions, repeated work, and unchosen openings.</span>
-      {["koh-terai", "tamish-pulappadi"].includes(p.person_id) && (
-        <span>
-          Pick a task a friend needs help with.{" "}
-          <a href={`https://significanthobbies.com/experiences/learn-to-code-and-ship-an-app?utm_source=paths&utm_medium=referral&utm_campaign=first_app&utm_content=${p.person_id}`}>
-            Try a first app project on Significant Hobbies →
-          </a>
-        </span>
-      )}
-    </aside>
-
-    {(p.starting_point && p.starting_point !== "Not documented in reviewed sources." || p.current_position) && (
-      <div class="grid grid-2 person-context-grid">
-        {p.starting_point && p.starting_point !== "Not documented in reviewed sources." && (
-          <div class="card">
-            <h2>Starting point</h2>
-            <p>{p.starting_point}</p>
-          </div>
-        )}
-        {p.current_position && (
-          <div class="card">
-            <h2>Current position ({p.current_position_year ?? "—"}{p.is_living === false ? " · deceased" : ""})</h2>
-            <p>{p.current_position}</p>
-          </div>
-        )}
-      </div>
-    )}
-
     <section class="condition-factors" data-clarity-contract="condition-factors">
       <div class="section-heading">
-        <p class="eyebrow">Where the conditions came from</p>
         <h2>Three sources, read side by side</h2>
         <p>
           Scores run from &minus;1 to {CONDITION_FACTOR_MAX}. The three are never added together.
-          Each describes one part of {p.name}’s circumstances.
+
         </p>
       </div>
       <div class="condition-factor-grid">
         {conditionFactors.map((factor) => (
           <article class={`condition-factor condition-factor-${factor.band ?? "unassessed"}`}>
-            <p class="condition-factor-gloss">{factor.gloss}</p>
             <h3>{factor.label}</h3>
             <p class="condition-factor-score">
               <b>{factor.assessed ? (factor.score! > 0 ? `+${factor.score}` : String(factor.score)) : "—"}</b>
@@ -217,7 +181,6 @@ const structuredData = {
                 ><span>{step > 0 ? `+${step}` : String(step)}</span></i>
               ))}
             </div>
-            <p class="condition-factor-question">{factor.question}</p>
             {factor.summary
               ? <p class="condition-factor-summary">{factor.summary}</p>
               : (
@@ -288,7 +251,7 @@ const structuredData = {
         <div class="path-label"><span>03</span> Compounding trajectory</div>
         <h3>{Array.isArray(p.trajectory) ? p.trajectory.length : 0} documented steps</h3>
         <p>
-          The timeline below shows the sequence of work and transitions around the selected early
+          The timeline shows the sequence of work and transitions around the selected early
           milestone. It is evidence of a path, not proof that every step was necessary.
         </p>
         <div class="path-context">Milestone at age {p.age_at_milestone}</div>
@@ -300,42 +263,6 @@ const structuredData = {
         <div class="path-context"><a href={`/insights/#tier-${p.success_tier}`}>How tiers work →</a></div>
       </article>
     </div>
-
-    <section class="person-provenance-section" data-clarity-contract="leverage-provenance">
-      <div class="section-heading">
-        <p class="eyebrow">Question four · where did the leverage come from?</p>
-        <h2>{p.name}'s leverage provenance</h2>
-        <p>
-          Each non-zero lever gets a best-supported origin, evidence signals, and confidence.
-          Unresolved is the honest default when the biography cannot distinguish self-built,
-          advantage-enabled, earned, external, or mixed.
-        </p>
-      </div>
-      <div class="provenance-table">
-        {leverageProvenance.map((item) => (
-          <article class={`provenance-row origin-${item.origin}`}>
-            <div>
-              <span class="provenance-field">{item.field.label}</span>
-              <strong>{item.value}/{item.field.max}</strong>
-            </div>
-            <div>
-              <span class="provenance-origin">{item.originLabel}</span>
-              <small>{item.confidence} confidence</small>
-            </div>
-            <p>{item.rationale}</p>
-            <div class="provenance-signals">
-              {item.signals.length > 0
-                ? item.signals.map((signal) => <span>{signal}</span>)
-                : <span>No decisive linked signal</span>}
-            </div>
-          </article>
-        ))}
-      </div>
-      <p class="provenance-caveat">
-        This is a bounded inference from the current annotations—not a claim about private effort,
-        merit, or the percentage of {p.name}'s outcome attributable to any origin.
-      </p>
-    </section>
 
     <section class="luck-inline" data-clarity-contract="luck-and-variance">
       <strong>Luck is not a leftover score.</strong>
@@ -402,6 +329,83 @@ const structuredData = {
       </div>
     </details>
 
+    <details class="research-detail">
+      <summary>Where the leverage came from</summary>
+    <section class="person-provenance-section" data-clarity-contract="leverage-provenance">
+      <div class="section-heading">
+        <p>
+          Each non-zero lever gets a best-supported origin, evidence signals, and confidence.
+          Unresolved is the honest default when the biography cannot distinguish self-built,
+          advantage-enabled, earned, external, or mixed.
+        </p>
+      </div>
+      <div class="provenance-table">
+        {leverageProvenance.map((item) => (
+          <article class={`provenance-row origin-${item.origin}`}>
+            <div>
+              <span class="provenance-field">{item.field.label}</span>
+              <strong>{item.value}/{item.field.max}</strong>
+            </div>
+            <div>
+              <span class="provenance-origin">{item.originLabel}</span>
+              <small>{item.confidence} confidence</small>
+            </div>
+            <p>{item.rationale}</p>
+            <div class="provenance-signals">
+              {item.signals.length > 0
+                ? item.signals.map((signal) => <span>{signal}</span>)
+                : <span>No decisive linked signal</span>}
+            </div>
+          </article>
+        ))}
+      </div>
+      <p class="provenance-caveat">
+        This is a bounded inference from the current annotations—not a claim about private effort,
+        merit, or the percentage of {p.name}'s outcome attributable to any origin.
+      </p>
+    </section>
+
+    </details>
+    <details class="research-detail">
+      <summary>Background and evidence</summary>
+    <header>
+      <p>{p.cohort_group} · {p.category} · <a href="/insights/#broader-success">{reachBand.label}</a></p>
+      {!answer && <p>Age {p.age_at_milestone} · {description}</p>}
+      {featured && <>
+        <p>{p.early_history_summary}</p>
+        <LifeYears steps={p.trajectory} />
+      </>}
+    </header>
+    <aside class="person-reading-boundary">
+      <strong>Do not ask whether you are the next {p.name}.</strong>
+      <span>Ask what this path reveals about conditions, repeated work, and unchosen openings.</span>
+      {["koh-terai", "tamish-pulappadi"].includes(p.person_id) && (
+        <span>
+          Pick a task a friend needs help with.{" "}
+          <a href={`https://significanthobbies.com/experiences/learn-to-code-and-ship-an-app?utm_source=paths&utm_medium=referral&utm_campaign=first_app&utm_content=${p.person_id}`}>
+            Try a first app project on Significant Hobbies →
+          </a>
+        </span>
+      )}
+    </aside>
+
+    {((!background || featured) && p.starting_point && p.starting_point !== "Not documented in reviewed sources." || p.current_position) && (
+      <div class="grid grid-2 person-context-grid">
+        {(!background || featured) && p.starting_point && p.starting_point !== "Not documented in reviewed sources." && (
+          <div class="card">
+            <h2>Starting point</h2>
+            <p>{p.starting_point}</p>
+          </div>
+        )}
+        {p.current_position && (
+          <div class="card">
+            <h2>Current position ({p.current_position_year ?? "—"}{p.is_living === false ? " · deceased" : ""})</h2>
+            <p>{p.current_position}</p>
+          </div>
+        )}
+      </div>
+    )}
+
     <div class="grid grid-2" style="margin-top:24px;">
       <div class="card">
         <h3>Family context</h3>
@@ -428,6 +432,7 @@ const structuredData = {
       </p>
     </div>
 
+    </details>
   </section>
   </details>
   <details class="archive-record">

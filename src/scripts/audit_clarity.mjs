@@ -6,6 +6,16 @@ const dist = path.join(root, "dist");
 
 const contracts = [
   {
+    name: "Explore has usable profile links before the client index arrives",
+    file: "explore/index.html",
+    markers: ['<a class="story-line" href="/person/'],
+  },
+  {
+    name: "Early background and age at the Facebook launch",
+    file: "person/dustin-moskovitz/index.html",
+    markers: ['class="life-background"', "Vanguard High School", "2004 · age 19"],
+  },
+  {
     name: "Overview central finding",
     file: "overview/index.html",
     markers: [

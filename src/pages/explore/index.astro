@@ -1,9 +1,12 @@
 ---
+import { storyLine } from "../../lib/story-line";
+import { collectionArt } from "../../data/collection";
 import Base from "../../layouts/Base.astro";
 import peopleData from "../../data/people.json";
 import { portraitEntries } from "../../data/portraits.mjs";
 
 const people = [...peopleData, ...portraitEntries];
+const firstPage = people.slice().sort((a,b) => a.name.localeCompare(b.name, "en")).slice(0,48);
 const cohorts = [...new Set(peopleData.map((p) => p.cohort_group).filter(Boolean))].sort();
 const categories = [...new Set(people.map((p) => p.category).filter(Boolean))].sort();
 ---
@@ -63,7 +66,7 @@ const categories = [...new Set(people.map((p) => p.category).filter(Boolean))].s
     </aside>
     <section class="archive-matches" aria-label="Matching lives">
       <div class="archive-tools">
-        <p id="count" role="status" aria-live="polite">Loading lives…</p>
+        <p id="count" role="status" aria-live="polite">{people.length.toLocaleString("en-US")} lives</p>
         <label class="archive-order">
           <span>Sort by</span>
           <select id="f-sort" aria-label="Sort by">
@@ -73,9 +76,9 @@ const categories = [...new Set(people.map((p) => p.category).filter(Boolean))].s
           </select>
         </label>
       </div>
-      <div class="story-list" id="results">
-        <div class="explore-state">Loading…</div>
-      </div>
+      <div class="story-list" id="results" set:html={firstPage.map(p =>
+        storyLine({...p, art: "art" in p ? p.art : collectionArt(p)})
+      ).join("")} />
       <div class="results-actions" id="results-actions" hidden>
         <button class="load-more" id="load-more" type="button">Show more lives</button>
       </div>
@@ -89,6 +92,7 @@ const categories = [...new Set(people.map((p) => p.category).filter(Boolean))].s
 
   <script>
     import { portraitEntries } from "../../data/portraits.mjs";
+    import { storyLine } from "../../lib/story-line";
     import { nameRank, searchKey } from "../../lib/explore-search.mjs";
 
     type Person = {
@@ -128,11 +132,6 @@ const categories = [...new Set(people.map((p) => p.category).filter(Boolean))].s
     const fReach = document.getElementById("f-reach") as HTMLSelectElement;
     const fSort = document.getElementById("f-sort") as HTMLSelectElement;
 
-    function escapeHtml(value: unknown) {
-      const entities: Record<string, string> = { "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" };
-      return String(value).replace(/[&<>"']/g, (character) => entities[character]);
-    }
-
     const controls = [search, fCategory, fAge, fReach, fSort];
 
     function reachKey(person: Person) {
@@ -161,7 +160,13 @@ const categories = [...new Set(people.map((p) => p.category).filter(Boolean))].s
     }
 
     function render(resetPosition = false) {
-      if (!people) return;
+      if (!people) {
+        const pending = search.value.trim() || group() || fAge.value || fCategory.value || fReach.value || fSort.value !== "name";
+        results.hidden = Boolean(pending);
+        countEl.textContent = pending ? "Finding matches…" : initialCount;
+        return;
+      }
+      results.hidden = false;
       const spelling = search.value.trim().toLowerCase().normalize("NFC");
       const q = searchKey(spelling);
       const cohort = group();
@@ -186,11 +191,11 @@ const categories = [...new Set(people.map((p) => p.category).filter(Boolean))].s
 
       if (q && sort === "name") {
         const searchRank = (person: Entry) => nameRank(person, q, spelling);
-        list.sort((a, b) => searchRank(a) - searchRank(b) || a.name.localeCompare(b.name));
+        list.sort((a, b) => searchRank(a) - searchRank(b) || a.name.localeCompare(b.name, "en"));
       }
       else if (sort === "age-asc") list.sort((a,b) => (a.age_at_milestone ?? Infinity) - (b.age_at_milestone ?? Infinity));
       else if (sort === "age-desc") list.sort((a,b) => (b.age_at_milestone||0) - (a.age_at_milestone||0));
-      else if (sort === "name") list.sort((a,b) => a.name.localeCompare(b.name));
+      else if (sort === "name") list.sort((a,b) => a.name.localeCompare(b.name, "en"));
 
       const applied = [cohort, category, fAge.value, reach].filter(Boolean).length;
       activeFilters.textContent = applied ? ` (${applied})` : "";
@@ -209,17 +214,7 @@ const categories = [...new Set(people.map((p) => p.category).filter(Boolean))].s
 
       const displayed = list.slice(0, visibleCount);
       resultsActions.hidden = displayed.length >= list.length;
-      results.innerHTML = displayed.map((p) => {
-        const href = "/person/" + encodeURIComponent(p.person_id) + "/";
-        return `
-          <a class="story-line" href="${href}">
-            <img src="/collection/${escapeHtml(p.art)}.webp" width="88" height="132" loading="lazy" alt="" />
-            <div><strong>${escapeHtml(p.name)}</strong><small>${escapeHtml(p.category || "")}${p.age_at_milestone == null ? "" : " · Age " + escapeHtml(p.age_at_milestone)}</small></div>
-            <span>${escapeHtml(p.milestone_by_age_26 || p.early_history_summary || "")}</span>
-            <i aria-hidden="true">→</i>
-          </a>
-        `;
-      }).join("");
+      results.innerHTML = displayed.map(storyLine).join("");
     }
 
     const params = new URLSearchParams(window.location.search);
@@ -248,16 +243,23 @@ const categories = [...new Set(people.map((p) => p.category).filter(Boolean))].s
       if ((event.target as HTMLElement).closest("[data-clear-filters]")) clearAllFilters();
     });
 
-    // Fetch data client-side instead of embedding
+    const initialCount = countEl.textContent;
+    render();
     fetch("/data/explore.json").then((response: Response) => response.json()).then((data: Person[]) => {
       people = [...data, ...portraitEntries].map((p) => ({
         ...p,
         nameKey: searchKey(p.name),
         searchText: searchKey([p.name, p.milestone_by_age_26, p.early_history_summary, p.category].join(" ")),
       }));
-      render();
+      if (results.hidden) render();
+      else {
+        resultsActions.hidden = people.length <= visibleCount;
+        showResults.textContent = `Show ${initialCount}`;
+        clearFilters.disabled = true;
+      }
     }).catch(() => {
-      results.innerHTML = '<div class="explore-state explore-state-error" role="alert"><strong>The archive could not load.</strong><span>Refresh the page to try again.</span></div>';
+      countEl.textContent = "Search unavailable. Refresh to try again.";
+      for (const control of [...controls, ...groups, clearFilters]) control.disabled = true;
     });
   </script>
 </Base>
