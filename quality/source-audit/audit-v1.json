@@ -1,11 +1,11 @@
 {
   "audit_date": "2026-08-08",
-  "partial_refresh_date": "2026-10-27",
+  "partial_refresh_date": "2026-12-27",
   "total_people": 3580,
-  "total_urls": 9955,
-  "urls_reused": 9934,
-  "urls_checked_this_run": 21,
-  "urls_reachable": 8352,
+  "total_urls": 9956,
+  "urls_reused": 9955,
+  "urls_checked_this_run": 1,
+  "urls_reachable": 8353,
   "urls_unreachable": 1603,
   "people_all_sources_reachable": 1496,
   "people_partial_sources_reachable": 1238,
@@ -77,6 +77,12 @@
         "status": 200,
         "reachable": true,
         "checked": "2026-08-08"
+      },
+      {
+        "url": "https://www.ebsco.com/research-starters/biography/dustin-moskovitz/",
+        "status": 200,
+        "reachable": true,
+        "checked": "2026-12-27"
       }
     ],
     "eduardo-saverin": [

@@ -237,12 +237,12 @@ and curious readers who want the evidence behind the argument
 - **Tier distribution:** T1 651, T2 1,258, T3 1,498, T4 172
 - **Record provenance:** 0.3.0-trajectory-beta 2,223, 2026-08-19-founder-expansion 837, 0.2.0-subagent-beta 229, 2026-08-08-expansion 183, 0.1.0-beta 104, 2026-10-27-ai-windfalls 2, 2026-08-26-age-outlier-coverage 1
 - **Three-event trajectory coverage:** 92.0% (3,292/3,579)
-- **Two or more listed sources:** 87.7% (3,139/3,579)
-- **Two or more source domains:** 87.1% (3,119/3,579)
-- **Pass comparison/search evidence gate:** 71.8% (2,569/3,579)
+- **Two or more listed sources:** 87.7% (3,140/3,579)
+- **Two or more source domains:** 87.2% (3,120/3,579)
+- **Pass comparison/search evidence gate:** 71.8% (2,570/3,579)
 - **Condition factors (−1 to 3, never summed):** brought 3,579 scored (3 headwind), handed 3,579 scored (457 headwind), surrounded 3,579 scored (5 headwind)
-- **Listed source URLs:** 12,704
-- **Canonical sitemap URLs:** 6,209
+- **Listed source URLs:** 12,705
+- **Canonical sitemap URLs:** 6,210
 - **Secondary double-coded records:** 16
 - **Source reachability audit:** 2,741/3,579 paths reviewed — 1,496 fully reachable, 1,237 partial, 8 failed. 838 paths added since the last pass are unaudited.
 - **Independent content audit:** pending; URL reachability does not verify claim support

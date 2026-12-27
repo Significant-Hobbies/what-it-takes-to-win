@@ -66,6 +66,7 @@ const currentPath = Astro.url.pathname;
       data-identity="persistent"
       data-vitals
     ></script>
+    {mainClass === "explore-main" && <link rel="preload" href="/data/explore.json" as="fetch" crossorigin="anonymous" />}
   </head>
   <body class="paths-interior" data-section={currentPath.split("/")[1]}>
     <a class="skip-link" href="#main-content">Skip to content</a>

@@ -21,7 +21,7 @@ const releaseVerdict = auditComplete
 const structuredData = {
   "@context": "https://schema.org",
   "@type": "WebPage",
-  name: "Evidence coverage — Look Sideways",
+  name: "Source coverage — Paths",
   description:
     `Live candidate, research-backlog, publication, and evidence metrics across ${candidateCoverage.total_candidates.toLocaleString()} discovered people.`,
   url: "https://paths.significanthobbies.com/coverage/",
@@ -30,20 +30,19 @@ const structuredData = {
 ---
 
 <Base
-  title="Evidence Coverage — Look Sideways"
+  mainClass="coverage-page"
+  title="Source coverage — Paths"
   description={`Inspect ${candidateCoverage.total_candidates.toLocaleString()} discovered candidates, the research backlog, source freshness, and publication evidence across ${coverage.total.toLocaleString()} paths.`}
   structuredData={structuredData}
 >
   <section class="hero coverage-hero" data-clarity-contract="public-evidence-coverage">
     <div class="coverage-hero-grid">
       <div>
-        <p class="eyebrow">Coverage ledger · candidates through publication</p>
-        <h1>No record ceiling.<br />Every gap stays visible.</h1>
+        <p class="eyebrow">Evidence · No record ceiling</p>
+        <h1>Source coverage<span>.</span></h1>
         <p class="lede">
-          The project now tracks discovered people before they become profiles.
-          Publication still requires a dated age-relative outcome and independently
-          useful evidence; uncaught private or poorly indexed outcomes remain a known
-          boundary rather than a reason to declare the census complete.
+          We track people from the first lead to a published profile.
+          Each needs a dated milestone and public evidence. Private achievements can slip through.
         </p>
       </div>
       <aside class="coverage-verdict" aria-label="Current evidence verdict">
@@ -77,13 +76,12 @@ const structuredData = {
   </section>
 
   <nav class="coverage-contents" aria-label="Coverage page sections">
-    <span>On this sheet</span>
-    <a href="#candidate-coverage-heading">Funnel</a>
-    <a href="#coverage-ladder-heading">Evidence levels</a>
+    <a href="#candidate-coverage-heading">Candidates</a>
+    <a href="#coverage-ladder-heading">Sources</a>
     <a href="#confidence-heading">Confidence</a>
     <a href="#composition-heading">Composition</a>
-    <a href="#boundary-heading">Missing denominator</a>
-    <a href="#roadmap-heading">Audit gates</a>
+    <a href="#boundary-heading">Blind spots</a>
+    <a href="#roadmap-heading">Audit</a>
   </nav>
 
   <section class="coverage-section" aria-labelledby="candidate-coverage-heading">
@@ -383,4 +381,18 @@ const structuredData = {
       <strong>Look sideways for information. Never turn another path into a verdict on your own.</strong>
     </p>
   </section>
+  <script>
+    const links = [...document.querySelectorAll<HTMLAnchorElement>(".coverage-contents a")];
+    const headings = links.map(link => document.querySelector(link.hash)!);
+    function updateSection() {
+      const index = headings.reduce((current, heading, i) =>
+        heading.getBoundingClientRect().top <= innerHeight * .4 ? i : current, 0);
+      links.forEach((link, i) => {
+        if (i === index) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      });
+    }
+    updateSection();
+    window.addEventListener("scroll", updateSection, { passive: true });
+  </script>
 </Base>

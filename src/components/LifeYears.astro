@@ -2,12 +2,19 @@
 import type { OutcomePerson } from "../lib/outcome-model";
 
 interface Props {
+  background?: string;
   steps: OutcomePerson["trajectory"];
 }
-const { steps } = Astro.props;
+const { steps, background } = Astro.props;
 ---
 {Array.isArray(steps) && steps.length > 0 && (
   <ol class="life-years">
+    {background && (
+      <li class="life-background">
+        <span>Early years</span>
+        <div><p>{background}</p></div>
+      </li>
+    )}
     {steps.map((t) => (
       <li>
         <span>{t.year}{t.age != null && ` · age ${t.age}`}</span>
