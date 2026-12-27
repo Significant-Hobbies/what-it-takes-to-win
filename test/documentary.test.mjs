@@ -181,8 +181,15 @@ function archiveResearch({
     },
   };
   window.top = window;
+  let enter;
+  class IntersectionObserver {
+    constructor(handler) { enter = () => handler([{ isIntersecting: true }]); }
+    observe(element) { assert.equal(element, header); }
+    disconnect() { enter = undefined; }
+  }
+  window.IntersectionObserver = IntersectionObserver;
   const header = { getBoundingClientRect: () => ({ top: visible ? 150 : 900, height: 100, bottom: 250 }) };
-  const notes = { open: false, querySelector: () => header };
+  const notes = { open: false, addEventListener: () => undefined, querySelector: () => header };
   let activate;
   const summary = { parentElement: notes, addEventListener(type, fn) { if (type === "click") activate = fn; } };
   const document = {
@@ -191,7 +198,7 @@ function archiveResearch({
   };
   const source = readFileSync(new URL("../public/app-health-log.js", import.meta.url), "utf8");
   runInNewContext(source, {
-    window, document, location: new URL(path, origin), URL,
+    window, document, location: new URL(path, origin), URL, IntersectionObserver, clearTimeout,
     navigator: { globalPrivacyControl: gpc }, fetch: unexpected,
     setTimeout: (fn) => timers.push(fn),
   });
@@ -199,6 +206,8 @@ function archiveResearch({
     notes.open = false;
     activate?.({ isTrusted: trusted, defaultPrevented: prevented });
     notes.open = open;
+    assert.equal(timers.length, 0);
+    enter?.();
     if (hidden) document.visibilityState = "hidden";
     for (const callback of timers.splice(0)) callback();
   }

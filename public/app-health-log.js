@@ -49,20 +49,36 @@
     if (!summary) return;
     var notes = summary.parentElement;
     var evidence = notes.querySelector(".person-detail > header");
-    if (!evidence) return;
+    if (!evidence || !window.IntersectionObserver) return;
     var offered = false;
-    summary.addEventListener("click", function (event) {
-      if (!event.isTrusted || offered || notes.open || document.visibilityState !== "visible") return;
-      setTimeout(function () {
-        if (offered || event.defaultPrevented || !notes.open || document.visibilityState !== "visible") return;
+    var activation;
+    var timer;
+    var observer = new IntersectionObserver(function (entries) {
+      clearTimeout(timer);
+      if (!activation || !entries.some(function (entry) { return entry.isIntersecting; })) return;
+      timer = setTimeout(function () {
+        if (!activation || activation.defaultPrevented || !notes.open || document.visibilityState !== "visible") return;
         var bounds = evidence.getBoundingClientRect();
         if (!bounds.height || bounds.top >= window.innerHeight || bounds.bottom <= 0) return;
         offered = true;
+        stop();
         try {
           window.appHealth?.trackOnNextBatch?.("archive_research_opened");
         } catch { /* Optional analytics must not trigger the client-error logger. */ }
       }, 350);
     });
+    function stop() {
+      activation = undefined;
+      clearTimeout(timer);
+      observer.disconnect();
+    }
+    summary.addEventListener("click", function (event) {
+      if (!event.isTrusted || offered || notes.open || document.visibilityState !== "visible") return;
+      activation = event;
+      observer.observe(evidence);
+    });
+    notes.addEventListener("toggle", function () { if (!notes.open) stop(); });
+    window.addEventListener("pagehide", stop);
   }
   observeArchiveResearch();
   document.addEventListener("submit", function (e) {
