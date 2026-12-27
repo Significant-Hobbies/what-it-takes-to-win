@@ -33,6 +33,54 @@
     fetch(logEndpoint, { method: "POST", headers: { "content-type": "text/plain" }, body: body, keepalive: true }).catch(function () {});
   }
   window.appHealthLog = send;
+
+  // Only an archive-to-profile transition followed by a deliberate notes open.
+  // No identifiers, query text, fallback sends or separate tracker activation.
+  function observeArchiveResearch() {
+    if (window.top !== window || location.origin !== "https://paths.significanthobbies.com" ||
+        !/^\/person\/[^/]+\/$/.test(location.pathname) || !document.referrer ||
+        navigator.doNotTrack === "1" || navigator.globalPrivacyControl) return;
+    var from = new URL(document.referrer);
+    if (from.origin !== location.origin || from.pathname !== "/explore/") return;
+    for (var url of [from, new URL(location.href)]) {
+      if (url.searchParams.has("fleet_qa") || url.searchParams.has("fleet_internal")) return;
+    }
+    var summary = document.querySelector(".person-main details.archive-record > summary");
+    if (!summary) return;
+    var notes = summary.parentElement;
+    var evidence = notes.querySelector(".person-detail > header");
+    if (!evidence || !window.IntersectionObserver) return;
+    var offered = false;
+    var activation;
+    var timer;
+    var observer = new IntersectionObserver(function (entries) {
+      clearTimeout(timer);
+      if (!activation || !entries.some(function (entry) { return entry.isIntersecting; })) return;
+      timer = setTimeout(function () {
+        if (!activation || activation.defaultPrevented || !notes.open || document.visibilityState !== "visible") return;
+        var bounds = evidence.getBoundingClientRect();
+        if (!bounds.height || bounds.top >= window.innerHeight || bounds.bottom <= 0) return;
+        offered = true;
+        stop();
+        try {
+          window.appHealth?.trackOnNextBatch?.("archive_research_opened");
+        } catch { /* Optional analytics must not trigger the client-error logger. */ }
+      }, 350);
+    });
+    function stop() {
+      activation = undefined;
+      clearTimeout(timer);
+      observer.disconnect();
+    }
+    summary.addEventListener("click", function (event) {
+      if (!event.isTrusted || offered || notes.open || document.visibilityState !== "visible") return;
+      activation = event;
+      observer.observe(evidence);
+    });
+    notes.addEventListener("toggle", function () { if (!notes.open) stop(); });
+    window.addEventListener("pagehide", stop);
+  }
+  observeArchiveResearch();
   document.addEventListener("submit", function (e) {
     var f = e.target; if (!f || f.tagName !== "FORM") return;
     send("form.submitted", { title: f.id || f.getAttribute("name") || f.getAttribute("action") || "form", props: { page: location.pathname } });
