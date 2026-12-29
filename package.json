@@ -5,9 +5,9 @@
   "version": "0.1.0",
   "scripts": {
     "dev": "astro dev",
-    "build": "node src/scripts/build_dataset.mjs && node src/scripts/build_candidate_coverage.mjs && astro build && node src/scripts/generate_discovery_surfaces.mjs",
+    "build": "node scripts/verify-publication-exclusions.mjs source --optional && node src/scripts/build_dataset.mjs && node src/scripts/build_candidate_coverage.mjs && astro build && node src/scripts/generate_discovery_surfaces.mjs && node scripts/verify-publication-exclusions.mjs built --optional",
     "preview": "astro preview",
-    "check": "node src/scripts/build_dataset.mjs && node src/scripts/build_candidate_coverage.mjs && pnpm run typecheck",
+    "check": "node scripts/verify-publication-exclusions.mjs source --optional && node src/scripts/build_dataset.mjs && node src/scripts/build_candidate_coverage.mjs && pnpm run typecheck",
     "lint": "biome check --no-errors-on-unmatched .",
     "format:check": "biome check --no-errors-on-unmatched .",
     "typecheck": "node src/scripts/check-code-health.mjs types",
@@ -31,7 +31,9 @@
     "quality:hygiene": "node src/scripts/check-code-health.mjs hygiene",
     "quality": "pnpm run format:check && pnpm run lint && pnpm run check && pnpm run test:coverage && pnpm run build && pnpm run test:readability && pnpm run test:readability-runtime && pnpm run audit:discovery && pnpm run audit:clarity && pnpm run audit:tiers && pnpm run audit:reliability && pnpm run audit:stats && pnpm run quality:unused && pnpm run quality:complexity && pnpm run quality:duplication && pnpm run quality:cycles && pnpm run quality:dependencies && pnpm run quality:suppressions && pnpm run quality:hygiene",
     "ready": "pnpm run quality",
-    "deploy": "pnpm run ready && wrangler pages deploy dist --project-name success-by-26 --branch main",
+    "privacy:check": "node scripts/verify-publication-exclusions.mjs source",
+    "privacy:candidate": "node scripts/verify-publication-exclusions.mjs candidate",
+    "deploy": "pnpm run privacy:check && pnpm run ready && node scripts/verify-publication-exclusions.mjs built && wrangler pages deploy dist --project-name success-by-26 --branch main",
     "test:readability": "node --test test/readability-source.test.mjs src/scripts/readability-built.test.mjs",
     "test:readability-runtime": "node --test src/scripts/readability-runtime.test.mjs"
   },
