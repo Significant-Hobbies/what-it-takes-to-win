@@ -7,3 +7,6 @@ dist/
 *.log
 *.db
 *.db-journal
+
+# Owner-maintained suppression policy; never publish or commit it.
+.paths-private/

@@ -103,6 +103,9 @@ boundary.
 `pnpm run deploy` runs the full quality gate and then publishes `dist/` with
 Wrangler to the Pages project. CI runs the same gate on every push and pull
 request but does not deploy. Deploys are manual and only from a clean `main`.
+The deploy command also requires the owner-maintained private exclusion policy
+and checks source and built surfaces before publishing. See
+[private publication exclusions](research-pipeline.md#private-publication-exclusions).
 
 ## Related pages
 

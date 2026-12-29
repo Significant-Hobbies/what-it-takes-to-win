@@ -122,3 +122,31 @@ any gate.
 
 The candidate ledger in `artifacts/coverage/candidate-ledger.jsonl` and the
 live `/coverage/` page report the queue that remains.
+
+## Private publication exclusions
+
+The owner maintains a private JSON file at `.paths-private/exclusions.json` in a
+local checkout (gitignored), or at an explicit external path supplied by
+`PATHS_EXCLUSIONS_FILE`. The owner must transfer the policy privately to each
+research and deployment machine. Do not commit the file, share it with public
+CI, store it in source data, or copy it into the site. Schema: version 1 with an
+`entries` array; each entry has `name`, `routeKeys` (array of known route
+identifiers), `requestDate` (YYYY-MM-DD), and `scope: "all-publication"`.
+
+Before researching, stage the intended candidate identity in a temporary text
+or JSON file and run `pnpm run privacy:candidate <path>`. Before importing a
+batch, run the same command on the batch, then `pnpm run privacy:check` to
+inspect source and research data. The coverage-record merge invokes the
+candidate check itself. A match is a stop for private review, not a reason to
+silently delete someone with a similar name. No identity or matching content is
+printed. Escaped variants and nicknames not in the policy cannot be guaranteed;
+use a private human review for ambiguity, and keep known route keys current.
+
+Non-release builds and checks use the configured file when available; public CI
+runs synthetic regression fixtures without the private file. `pnpm run deploy`
+requires a valid nonempty policy before building and scans all generated text
+and route filenames again after the full quality gate, including the MCP
+exports, Markdown mirrors, search data, comparisons, and sitemap. Never deploy
+directly with Wrangler; a missing private policy must stop the release rather
+than silently skip the check. This guard cannot remove older copies hosted by
+third parties or guarantee detection inside images and recordings.

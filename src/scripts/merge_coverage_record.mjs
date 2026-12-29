@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { appendFile, readFile } from "node:fs/promises";
 import path from "node:path";
 import { evaluateCandidateGates, parseCsv } from "../lib/candidate-coverage.mjs";
@@ -5,6 +6,8 @@ import { evaluateCandidateGates, parseCsv } from "../lib/candidate-coverage.mjs"
 const root = process.cwd();
 const inputPath = process.argv[2];
 if (!inputPath) throw new Error("Usage: node src/scripts/merge_coverage_record.mjs <record.json>");
+
+execFileSync(process.execPath, ["scripts/verify-publication-exclusions.mjs", "candidate", inputPath], { stdio: "inherit" });
 
 const csvPath = path.join(root, "src", "data", "people.csv");
 const csvText = await readFile(csvPath, "utf8");
